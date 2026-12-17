@@ -1,0 +1,121 @@
+---
+import { visibleServices, serviceById } from '../config/services';
+import Icon from './Icon.astro';
+import { photos } from '../lib/photos';
+import Photo from './Photo.astro';
+const items = visibleServices.filter((s) => s.id !== 'custom');
+const custom = serviceById('custom');
+---
+
+<section class="wrap capture">
+  <div class="row-heading">
+    <div>
+      <p class="eyebrow">What we capture</p>
+      <h2 class="heading">
+        Every moment has <em>a story.</em>
+      </h2>
+    </div>
+    <a class="inline-link" href="/services/">
+      All services <Icon name="arrow-up-right" />
+    </a>
+  </div>
+  <div class="menu">
+    <div class="list">
+      <p>Choose an occasion to inquire about availability.</p>
+      {items.map((s, i) => (
+        <a href={'/services/' + s.slug + '/'} data-index={i}>
+          <span class="meta">{String(i + 1).padStart(2, '0')}</span>
+          {s.name} <Icon name="arrow-up-right" />
+        </a>
+      ))}
+      {custom && (
+        <a class="special" href="/contact/?service=custom">
+          {custom.name} <Icon name="arrow-up-right" />
+        </a>
+      )}
+    </div>
+    <div class="covers">
+      {items.map((s) => {
+        const image =
+          photos.find((p) => p.id === s.featuredImage) || photos.find((p) => p.service === s.id);
+        return <div hidden={items[0] !== s}>{image && <Photo photo={image} sizes="42vw" />}</div>;
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  .capture {
+    margin-top: var(--space);
+  }
+  .menu {
+    display: grid;
+    grid-template-columns: 50% 42%;
+    gap: 8%;
+    align-items: center;
+  }
+  .list p {
+    color: var(--muted);
+    margin-bottom: 1.3rem;
+  }
+  .list a {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    line-height: 1.2;
+    padding: 1.15rem 0;
+    border-top: 1px solid var(--line);
+    font-size: clamp(1.35rem, 2vw, 2.4rem);
+    letter-spacing: -0.045em;
+  }
+  .list a:hover,
+  .list .special {
+    color: var(--accent);
+  }
+  .list a :global(svg) {
+    margin-left: auto;
+  }
+  .meta {
+    color: var(--muted);
+  }
+  .covers {
+    aspect-ratio: 0.82;
+    position: relative;
+  }
+  .covers > div {
+    position: absolute;
+    inset: 0;
+  }
+  .capture:is(:hover, :focus-within) .covers > div {
+    animation: enter 0.5s var(--ease);
+  }
+  @keyframes enter {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @media (max-width: 780px) {
+    .menu {
+      display: block;
+    }
+    .covers {
+      display: none;
+    }
+    .list a {
+      gap: 0.8rem;
+      font-size: clamp(1.13rem, 4.4vw, 1.5rem);
+    }
+  }
+</style>
+<script>
+  const covers = document.querySelectorAll<HTMLElement>('.covers>div');
+  document.querySelectorAll<HTMLElement>('.capture [data-index]').forEach((link, i) => {
+    const display = () =>
+      covers.forEach((cover, j) => {
+        cover.hidden = i !== j;
+      });
+    link.onpointerenter = link.onfocus = display;
+  });
+</script>

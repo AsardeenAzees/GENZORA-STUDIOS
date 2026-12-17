@@ -1,0 +1,339 @@
+---
+import { visibleServices } from '../../config/services';
+import { business } from '../../config/business';
+import { moods } from '../../config/moods';
+import { limits, normalizePhone } from '../../lib/inquiry';
+import Icon from '../Icon.astro';
+
+const whatsapp = normalizePhone(business.whatsapp);
+---
+
+<noscript>
+  <p>
+    To prepare a message by hand, include your name, occasion, approximate date, location and preferred
+    style. Ask about availability and a quotation. Enable JavaScript to build and copy your inquiry
+    here.
+  </p>
+</noscript>
+<form id="inquiry" method="post" data-whatsapp={whatsapp} hidden>
+  <p class="form-intro">Start with your name and a category. You can leave the date open.</p>
+  <div class="fields">
+    <div>
+      <label for="name">Your name</label>
+      <input
+        id="name"
+        name="name"
+        placeholder="First name"
+        autocomplete="given-name"
+        required
+        maxlength={limits.name}
+        aria-describedby="name-error"
+      />
+      <span id="name-error" class="error"></span>
+    </div>
+    <div>
+      <label for="service">Photography service</label>
+      <select id="service" name="service" required aria-describedby="service-error">
+        <option value="">Choose a category</option>
+        {visibleServices.map((item) => (
+          <option
+            value={item.id}
+            data-prompt={item.inquiry.prompt}
+            data-requirements={String(item.inquiry.requirements)}
+          >
+            {item.name}
+          </option>
+        ))}
+        <option value="undecided">Not decided yet</option>
+      </select>
+      <span id="service-error" class="error"></span>
+    </div>
+    <div id="occasion-field" class="full" hidden>
+      <label for="occasion">Event or ceremony type</label>
+      <select id="occasion" name="occasion" disabled></select>
+    </div>
+    {visibleServices.map((item) => (
+      <template data-occasions={item.id}>
+        <option value="">Not decided yet</option>
+        {item.occasions.map((occasion) => (
+          <option value={occasion}>{occasion}</option>
+        ))}
+        <option value="other">Other</option>
+      </template>
+    ))}
+    <div id="custom-field" class="full" hidden>
+      <label for="custom">Describe your request (required)</label>
+      <input
+        id="custom"
+        name="custom"
+        placeholder="What would you like photographed?"
+        maxlength={limits.custom}
+        aria-describedby="custom-error"
+        disabled
+      />
+      <span id="custom-error" class="error"></span>
+    </div>
+    <div>
+      <label for="date">Preferred date</label>
+      <input id="date" name="date" type="date" aria-describedby="date-error" />
+      <span id="date-error" class="error"></span>
+    </div>
+    <div>
+      <label for="location">Location</label>
+      <input
+        id="location"
+        name="location"
+        placeholder="Town or venue"
+        maxlength={limits.location}
+        aria-describedby="location-error"
+      />
+      <span id="location-error" class="error"></span>
+    </div>
+    <div class="full">
+      <label for="mood">Photography style</label>
+      <select id="mood" name="mood">
+        <option value="">Not decided yet</option>
+        {moods.map((style) => (
+          <option value={style.id}>{style.name}</option>
+        ))}
+      </select>
+    </div>
+    <div class="full" id="requirements-field" hidden>
+      <label for="requirements">Cultural or event requirements</label>
+      <textarea
+        id="requirements"
+        name="requirements"
+        rows="2"
+        placeholder="Venue rules, private moments or other guidance"
+        maxlength={limits.requirements}
+        aria-describedby="requirements-error"
+        disabled
+      ></textarea>
+      <span id="requirements-error" class="error"></span>
+    </div>
+  </div>
+  <details id="extra-details">
+    <summary>
+      More details <span>(optional)</span>
+    </summary>
+    <div class="fields">
+      <div class="full">
+        <label for="coverage">Requested coverage</label>
+        <textarea
+          id="coverage"
+          name="coverage"
+          rows="2"
+          placeholder="Which moments are important to you?"
+          maxlength={limits.coverage}
+          aria-describedby="coverage-error"
+        ></textarea>
+        <span id="coverage-error" class="error"></span>
+      </div>
+      <div class="full">
+        <label for="budget">Approximate budget</label>
+        <input
+          id="budget"
+          name="budget"
+          placeholder="Amount and currency, e.g. LKR"
+          maxlength={limits.budget}
+          aria-describedby="budget-error"
+        />
+        <span id="budget-error" class="error"></span>
+      </div>
+      <div class="full">
+        <label for="notes">Additional information</label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="3"
+          placeholder="A few words about your plans"
+          maxlength={limits.notes}
+          aria-describedby="notes-error"
+        ></textarea>
+        <span id="notes-error" class="error"></span>
+      </div>
+    </div>
+  </details>
+  <div class="actions">
+    {whatsapp && (
+      <button type="submit" value="whatsapp" class="btn">
+        Continue to WhatsApp <Icon name="arrow-up-right" />
+      </button>
+    )}
+    <button type="submit" value="copy" class:list={['btn', { outline: whatsapp }]}>
+      Copy inquiry message
+    </button>
+  </div>
+  <p id="form-status" role="status"></p>
+  <div id="draft-field" hidden>
+    <label for="draft">Your inquiry message</label>
+    <textarea id="draft" readonly rows="9"></textarea>
+  </div>
+  <p class="notice">
+    {whatsapp
+      ? 'WhatsApp opens with a draft for you to review and send. You can also copy the message.'
+      : 'WhatsApp inquiries are unavailable. Copy your message to keep it for later.'}{' '}
+    Please leave out private details. <a href="/privacy/">Privacy</a>
+  </p>
+</form>
+
+<script>
+  import './inquiry';
+</script>
+
+<style>
+  form {
+    color-scheme: dark;
+  }
+  [hidden] {
+    display: none;
+  }
+  .form-intro,
+  .notice {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+  .form-intro {
+    margin-bottom: 2rem;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.65rem 2rem;
+  }
+  .fields > div {
+    min-width: 0;
+  }
+  .full {
+    grid-column: 1 / -1;
+  }
+  label,
+  summary {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+  label {
+    margin-bottom: 0.25rem;
+  }
+  input,
+  select,
+  textarea {
+    background: transparent;
+    font: inherit;
+    line-height: 1.5;
+    font-size: 1rem;
+    display: block;
+    padding: 0.68rem 0.15rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 3.125rem;
+    color: var(--ink);
+    border: none;
+    border-bottom: 1px solid #808085;
+    border-radius: 0;
+    transition: border-color 0.2s;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-bottom-color: var(--accent);
+  }
+  option {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  select {
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input[type='date'] {
+    -webkit-appearance: none;
+  }
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  .error {
+    color: #ff9689;
+    font-size: 0.9rem;
+    display: block;
+    line-height: 1.4;
+  }
+  .error:not(:empty) {
+    margin-top: 0.6rem;
+  }
+  [aria-invalid='true'] {
+    border-color: #ff9689;
+  }
+  .notice a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: var(--ink);
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+    margin-top: 0.7rem;
+  }
+  summary {
+    cursor: pointer;
+    padding: 1.25rem 0;
+    list-style: none;
+  }
+  summary span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    float: right;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details .fields {
+    padding-block: 0.5rem 2rem;
+  }
+  .actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 2rem 0 1rem;
+  }
+  #form-status {
+    color: var(--accent);
+    line-height: 1.5;
+  }
+  #form-status:not(:empty),
+  #draft-field {
+    margin-bottom: 1rem;
+  }
+  #draft {
+    border: 1px solid var(--line);
+    padding: 0.875rem;
+  }
+  @media (max-width: 38rem) {
+    .fields {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.4rem;
+    }
+    .actions .btn {
+      width: 100%;
+    }
+  }
+</style>

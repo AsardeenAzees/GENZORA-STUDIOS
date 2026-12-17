@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Studio from '../components/Studio.astro';
+import Closing from '../components/Closing.astro';
+import Photo from '../components/Photo.astro';
+import { photos } from '../lib/photos';
+const photo = photos.find((p) => p.id === 'courtyard-silhouette') || photos[0];
+---
+
+<Layout
+  title="About the studio"
+  description="Get to know the name, photographic approach and creative direction behind Genzora Studios."
+>
+  <section class="wrap page-intro">
+    <p class="eyebrow">About Genzora Studios</p>
+    <h1 class="display">
+      Every generation.
+      <br />
+      <em>Every moment.</em>
+    </h1>
+    {photo && (
+      <figure>
+        <div>
+          <Photo photo={photo} sizes="90vw" eager />
+        </div>
+        <figcaption>
+          {photo.caption} · {photo.ownership !== 'studio' && 'Sample by '}
+          {photo.author}
+        </figcaption>
+      </figure>
+    )}
+  </section>
+  <Studio full />
+  <Closing />
+</Layout>
+<style>
+  figure {
+    margin-top: clamp(2.5rem, 5vw, 6rem);
+  }
+  figure div {
+    aspect-ratio: 2.15;
+  }
+  figcaption {
+    color: var(--muted);
+    font: 0.8rem var(--mono);
+    margin-top: 0.8rem;
+  }
+  @media (max-width: 680px) {
+    .display {
+      font-size: 10.7vw;
+    }
+    figure div {
+      aspect-ratio: 1.13;
+    }
+  }
+</style>

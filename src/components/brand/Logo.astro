@@ -1,0 +1,110 @@
+---
+import { wordmark } from './mark.mjs';
+interface Props {
+  animate?: boolean;
+  mono?: boolean;
+}
+const { animate, mono } = Astro.props;
+---
+
+<span class:list={['wordmark', { sequence: animate }]}>
+  <Fragment set:html={wordmark({ mono: mono ? '#F5F3EE' : '' })} />
+</span>
+<style is:global>
+  .wordmark {
+    display: block;
+    position: relative;
+  }
+  .wordmark svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-intro] .sequence svg > * {
+      animation: letter 0.62s var(--ease) both;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    [data-intro] .sequence:before,
+    [data-intro] .sequence:after {
+      content: '';
+      position: absolute;
+      inset: -9px auto auto -10px;
+      inline-size: 10px;
+      block-size: 10px;
+      border: 1px solid var(--accent);
+      border-width: 1px 0 0 1px;
+      animation: frame 1.6s both;
+    }
+    [data-intro] .sequence:after {
+      inset: auto -10px -9px auto;
+      border-width: 0 1px 1px 0;
+    }
+    [data-intro] .sequence .zeal {
+      animation-name: slice;
+      animation-delay: 0.2s;
+    }
+    [data-intro] .sequence .iris {
+      animation-name: lens;
+      animation-delay: 0.38s;
+    }
+    [data-intro] .sequence .rhythm {
+      animation-name: sweep;
+      animation-delay: 0.57s;
+    }
+    [data-intro] .sequence .art {
+      animation-delay: 0.72s;
+    }
+    [data-intro] .sequence .studios {
+      animation-name: unveil;
+      animation-delay: 0.95s;
+    }
+    [data-intro] .tagline {
+      animation: unveil 0.52s 1.08s var(--ease) backwards;
+    }
+  }
+  @keyframes frame {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    20%,
+    75% {
+      opacity: 0.8;
+    }
+  }
+  @keyframes letter {
+    from {
+      translate: 0 8px;
+      opacity: 0;
+    }
+  }
+  @keyframes lens {
+    from {
+      transform: rotate(-90deg) scale(0.56);
+      opacity: 0;
+    }
+  }
+  @keyframes slice {
+    from {
+      clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+  @keyframes sweep {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes unveil {
+    from {
+      opacity: 0.35;
+    }
+  }
+</style>

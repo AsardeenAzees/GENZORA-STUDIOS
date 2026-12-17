@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import { business } from '../config/business';
+import { whatsappUrl } from '../lib/inquiry';
+const wa = whatsappUrl(business.whatsapp);
+---
+
+<section class="block">
+  <div class="wrap">
+    <h2 class="display">
+      Your story deserves
+      <br /> <em>its own frame.</em>
+    </h2>
+    <div class="actions">
+      <a class="btn" href="/contact/">
+        Book Your Shoot <Icon name="arrow-up-right" />
+      </a>
+      {wa && (
+        <a class="btn outline" href={wa}>
+          WhatsApp <Icon name="arrow-up-right" />
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+<style>
+  section {
+    text-align: center;
+    border-top: 1px solid var(--line);
+    background: #151516;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+  }
+  @media (max-width: 450px) {
+    .display {
+      font-size: 10.2vw;
+    }
+  }
+</style>

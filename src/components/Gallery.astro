@@ -1,0 +1,500 @@
+---
+import { type Photo as Frame } from '../lib/photos';
+import { moods } from '../config/moods';
+import { collections } from '../config/collections';
+import { serviceById } from '../config/services';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+interface Props {
+  images: Frame[];
+  filters?: boolean;
+  selected?: boolean;
+}
+const { images, filters = false, selected = false } = Astro.props;
+const occasions = [...new Set(images.map((p) => p.subcategory))].sort();
+---
+
+<div class="gallery">
+  {filters && (
+    <div class="filters">
+      <label>
+        Category
+        <select name="service">
+          <option value="">All categories</option>
+          {collections
+            .filter((c) => images.some((p) => p.service === c.slug))
+            .map((c) => (
+              <option value={c.slug} data-inquiry={serviceById(c.slug)?.id}>{c.label}</option>
+            ))}
+        </select>
+      </label>
+      <label>
+        Occasion or subject
+        <select name="occasion">
+          <option value="">All subjects</option>
+          {occasions.map((o) => (
+            <option>{o}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Photography style
+        <select name="mood">
+          <option value="">All styles</option>
+          {moods
+            .filter((m) => images.some((p) => p.moods.includes(m.id)))
+            .map((m) => (
+              <option value={m.id}>{m.name}</option>
+            ))}
+        </select>
+      </label>
+      <button class="reset" type="button">
+        Clear filters
+      </button>
+      <span class="meta total" role="status"></span>
+      <a class="btn outline inquire" hidden href="/contact/">Inquire about this selection <Icon name="arrow-up-right" size={16} /></a>
+    </div>
+  )}
+  {images.some((p) => p.ownership !== 'studio') && (
+    <p class="sample">
+      Licensed sample photography · <a href="/credits/">View credits</a>
+    </p>
+  )}
+  <div class:list={['frames', { selected }]}>
+    {images.map((p, i) => (
+      <a
+        class="frame"
+        href={p.src}
+        data-service={p.service}
+        data-moods={p.moods.join(' ')}
+        data-occasion={p.subcategory}
+        data-caption={p.caption}
+        data-credit={(p.ownership === 'studio' ? '' : 'Sample · ') + p.author}
+        data-alt={p.alt}
+      >
+        <div class="print" style={{ '--ratio': p.aspectRatio }}>
+          <Photo
+            photo={p}
+            sizes={
+              selected
+                ? i % 2 === 0
+                  ? '(max-width:680px) 75vw, 51vw'
+                  : '(max-width:680px) 89vw, 51vw'
+                : '(max-width:640px) 94vw, (max-width:1000px) 47vw, 31vw'
+            }
+            eager={!selected && i === 0}
+          />
+          <span>
+            <Icon name="zoom" />
+          </span>
+        </div>
+        <div class="caption">
+          <span class="meta">{String(i + 1).padStart(2, '0')}</span>
+          {p.caption}
+        </div>
+      </a>
+    ))}
+  </div>
+  <p class="empty lead" hidden={images.length > 0}>
+    No photographs match this selection. Try another style or{' '}
+    <a href="/portfolio/">explore all collections</a>.
+  </p>
+  <dialog class="viewer" aria-label="Full screen image viewer">
+    <div class="screen">
+      <div class="tools">
+        <span class="count meta"></span>
+        <button class="circle zoom" aria-pressed="false" aria-label="Zoom photograph">
+          <Icon name="zoom" />
+        </button>
+        <button class="circle exit" aria-label="Close viewer" autofocus>
+          <Icon name="close" />
+        </button>
+      </div>
+      <div class="viewport">
+        <img alt="" />
+        <p class="bad" role="status" hidden></p>
+      </div>
+      <div class="view-bottom">
+        <button class="circle previous" aria-label="Previous image">
+          <Icon name="left" />
+        </button>
+        <div aria-live="polite">
+          <p class="title"></p>
+          <p class="credit"></p>
+        </div>
+        <button class="circle next" aria-label="Next image">
+          <Icon name="right" />
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
+<style>
+  .sample {
+    font: 0.81rem var(--mono);
+    color: var(--muted);
+    margin-bottom: 1.3rem;
+  }
+  .sample a,
+  .empty a,
+  .reset {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .sample a:hover,
+  .reset:hover {
+    color: var(--accent);
+  }
+  .filters {
+    display: none;
+  }
+  :global(.js) .filters {
+    display: flex;
+    align-items: end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    padding: 1.8rem 0;
+    margin-bottom: 2rem;
+    border-block: 1px solid var(--line);
+  }
+  .filters label {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    flex: 1;
+    min-width: min(100%, 12rem);
+    max-width: 100%;
+  }
+  select {
+    background: var(--surface);
+    padding: 0.8rem 2.3rem 0.8rem 0.85rem;
+    font-size: 0.97rem;
+    color: var(--ink);
+    border: 1px solid #ffffff52;
+    border-radius: 3px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+  .reset,
+  .total {
+    padding: 0.8rem 0.4rem;
+    font-size: 0.9rem;
+  }
+  .inquire {
+    font-size: 0.9rem;
+    padding: 0.8rem 1.1rem;
+    min-height: 3rem;
+  }
+  .total {
+    font-size: 0.74rem;
+    margin-left: auto;
+  }
+  .frames {
+    columns: 3;
+    column-gap: clamp(1rem, 2vw, 3rem);
+  }
+  .frame {
+    display: inline-block;
+    break-inside: avoid;
+    width: 100%;
+    margin-bottom: clamp(1.75rem, 3vw, 4rem);
+    vertical-align: top;
+  }
+  .print {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--ratio);
+    background: var(--surface);
+  }
+  .print :global(picture) {
+    transition: transform 0.8s var(--ease);
+  }
+  .print span {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.9rem;
+    background: #111b;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.32s;
+  }
+  .frame:is(:hover, :focus-visible) .print :global(picture) {
+    transform: scale(1.045);
+  }
+  .frame:is(:hover, :focus-visible) .print span {
+    opacity: 1;
+  }
+  .caption {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding-top: 0.85rem;
+  }
+  .caption span {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .selected {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    row-gap: clamp(2rem, 5vw, 6rem);
+  }
+  .selected .frame {
+    grid-column: span 5;
+    margin: 0;
+  }
+  .selected .frame:nth-child(4n + 2),
+  .selected .frame:nth-child(4n + 3) {
+    grid-column: span 7;
+  }
+  .selected .frame:nth-child(4n + 1) .print,
+  .selected .frame:nth-child(4n) .print {
+    aspect-ratio: 4/5;
+  }
+  .selected .frame:nth-child(4n + 2) .print,
+  .selected .frame:nth-child(4n + 3) .print {
+    aspect-ratio: 1.32;
+  }
+  .selected .frame:nth-child(4n + 2) {
+    padding-left: 7%;
+  }
+  .selected .frame:nth-child(4n + 3) {
+    padding-right: 7%;
+  }
+  :global(html:has(.viewer[open])) {
+    overflow: hidden;
+  }
+  .viewer {
+    margin: auto;
+    border: 0;
+    color: var(--ink);
+    background: #09090b;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+  }
+  .viewer::backdrop {
+    background: #09090b;
+  }
+  .screen {
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .tools,
+  .view-bottom {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem var(--gutter);
+  }
+  .count {
+    margin-right: auto;
+  }
+  .viewport {
+    overflow: auto;
+    touch-action: pan-y pinch-zoom;
+    position: relative;
+  }
+  .viewport img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+  .viewport.enlarged {
+    touch-action: auto;
+  }
+  .viewport.enlarged img {
+    width: 200%;
+    max-width: none;
+    height: 200%;
+    cursor: zoom-out;
+  }
+  .bad {
+    position: absolute;
+    inset: 48% 0 auto;
+    text-align: center;
+  }
+  .view-bottom {
+    justify-content: space-between;
+    text-align: center;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .credit {
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  @media (max-width: 1000px) {
+    .frames {
+      columns: 2;
+    }
+    .selected {
+      gap: 1.5rem;
+    }
+  }
+  @media (max-width: 680px) {
+    .frames {
+      columns: 1;
+    }
+    .selected {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .selected .frame:nth-child(n) {
+      padding: 0;
+    }
+    .selected .frame:nth-child(n) .print {
+      aspect-ratio: var(--ratio);
+    }
+    .selected .frame:nth-child(odd) {
+      width: 84%;
+      align-self: start;
+    }
+    .title {
+      font-size: 0.9rem;
+    }
+    .credit {
+      font-size: 0.72rem;
+    }
+    :global(.js) .filters {
+      gap: 0.85rem;
+      padding: 1rem 0;
+    }
+    .filters label {
+      flex-basis: 100%;
+    }
+    select {
+      font-size: 1rem;
+    }
+  }
+</style>
+<script>
+  import { matches, normalizeFilters } from '../lib/filter';
+  for (const gallery of document.querySelectorAll<HTMLElement>('.gallery')) {
+    const get = <T extends HTMLElement = HTMLElement>(s: string) => gallery.querySelector<T>(s)!;
+    const links = Array.from(gallery.querySelectorAll<HTMLAnchorElement>('.frame'));
+    const records = links.map(({ dataset: d }) => ({
+      service: d.service!,
+      subcategory: d.occasion!,
+      moods: d.moods!.split(' '),
+    }));
+    let current = links;
+    if (get('.filters')) {
+      const read = (key: string) => get<HTMLSelectElement>('[name="' + key + '"]');
+      const keys = ['service', 'occasion', 'mood'] as const;
+      const apply = (params: URLSearchParams, write = false) => {
+        const f = normalizeFilters(params, records);
+        for (const key of keys) {
+          read(key).value = f[key];
+          if (!f[key]) params.delete(key);
+        }
+        for (const opt of read('occasion').options) {
+          opt.disabled = opt.hidden =
+            !!opt.value &&
+            !records.some(
+              (p) => (!f.service || p.service === f.service) && p.subcategory === opt.value,
+            );
+        }
+        current = links.filter((link, i) => {
+          link.hidden = !matches(records[i], f);
+          return !link.hidden;
+        });
+        get('.total').textContent = current.length + ' ' + (current.length === 1 ? 'frame' : 'frames');
+        get('.empty').hidden = !!current.length;
+        const inquiry = get<HTMLAnchorElement>('.inquire');
+        const selectedService = read('service').selectedOptions[0]?.dataset.inquiry;
+        const selection = new URLSearchParams();
+        if (selectedService) selection.set('service', selectedService);
+        if (f.mood) selection.set('mood', f.mood);
+        if (f.occasion && selectedService) selection.set('occasion', f.occasion);
+        inquiry.hidden = !selection.size || !current.length;
+        inquiry.href = '/contact/?' + selection;
+        if (write) history.pushState(null, '', location.pathname + (params.size ? '?' + params : ''));
+      };
+      for (const key of keys)
+        read(key).onchange = () =>
+          apply(new URLSearchParams(keys.map((k) => [k, read(k).value])), true);
+      get('.reset').onclick = () => apply(new URLSearchParams(), true);
+      window.addEventListener('popstate', () => apply(new URLSearchParams(location.search)));
+      apply(new URLSearchParams(location.search));
+    }
+    const viewer = get<HTMLDialogElement>('dialog');
+    if (!viewer.showModal) continue;
+    const viewport = get('.viewport'),
+      img = get<HTMLImageElement>('.viewport img'),
+      zoom = get('.zoom');
+    let index = 0,
+      returnTo: HTMLElement;
+    const scale = (on = false) => {
+      viewport.classList.toggle('enlarged', on);
+      zoom.setAttribute('aria-pressed', String(on));
+      viewport.scrollTo(viewport.clientWidth / 2, viewport.clientHeight / 2);
+    };
+    const show = (i: number) => {
+      index = (i + current.length) % current.length;
+      const link = current[index];
+      if (!link) return;
+      scale();
+      get('.bad').textContent = 'Loading photograph…';
+      get('.bad').hidden = false;
+      img.style.visibility = 'hidden';
+      img.alt = link.dataset.alt!;
+      img.src = link.href;
+      get('.count').textContent = index + 1 + ' / ' + current.length;
+      get('.title').textContent = link.dataset.caption!;
+      get('.credit').textContent = link.dataset.credit!;
+    };
+    img.onload = () => {
+      img.style.visibility = 'visible';
+      get('.bad').hidden = true;
+    };
+    img.onerror = () => {
+      img.style.visibility = 'hidden';
+      get('.bad').textContent = 'Photograph unavailable';
+      get('.bad').hidden = false;
+    };
+    for (const link of links)
+      link.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        returnTo = link;
+        show(current.indexOf(link));
+        viewer.showModal();
+      };
+    viewer.onclose = () => {
+      scale();
+      returnTo?.focus({ preventScroll: true });
+    };
+    zoom.onclick = img.onclick = () => scale(!viewport.classList.contains('enlarged'));
+    get('.exit').onclick = () => viewer.close();
+    get('.previous').onclick = () => show(index - 1);
+    get('.next').onclick = () => show(index + 1);
+    viewer.onkeydown = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(index + (e.key === 'ArrowLeft' ? -1 : 1));
+      }
+    };
+    let start: Touch | undefined;
+    viewport.ontouchstart = (e) => {
+      start = e.touches.length === 1 ? e.touches[0] : undefined;
+    };
+    viewport.ontouchend = (e) => {
+      if (!start || viewport.classList.contains('enlarged')) return;
+      const end = e.changedTouches[0],
+        dx = end.clientX - start.clientX;
+      if (Math.abs(dx) > Math.max(50, Math.abs(end.clientY - start.clientY)))
+        show(index - Math.sign(dx));
+    };
+  }
+</script>

@@ -1,0 +1,135 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Inquiry from '../components/booking/Inquiry.astro';
+import Photo from '../components/Photo.astro';
+import { business, validEmail } from '../config/business';
+import { photos } from '../lib/photos';
+import { normalizePhone, whatsappUrl } from '../lib/inquiry';
+
+const phone = normalizePhone(business.phone);
+const whatsapp = whatsappUrl(business.whatsapp);
+const email = validEmail(business.email) ? business.email : '';
+const strip = ['weddings', 'nature', 'portraits'].flatMap((service) =>
+  photos.filter((photo) => photo.service === service).slice(0, 1),
+);
+---
+
+<Layout
+  title="Contact & photography inquiries"
+  description="Plan a photography inquiry with Genzora Studios. Share an occasion, a preferred style and a date to discuss availability and a quotation."
+>
+  <div class="wrap page-intro contact">
+    <header>
+      <p class="eyebrow">Contact the studio</p>
+      <h1 class="display">
+        Let’s <em>talk.</em>
+      </h1>
+      <p class="lead">
+        Tell us what you’d like to remember. Share a few details to ask about availability and a quote.
+      </p>
+      <p class="booking-note">An inquiry doesn’t reserve a date.</p>
+      {(phone || email || whatsapp) && (
+        <div class="direct">
+          {whatsapp && (
+            <a href={whatsapp} rel="noopener noreferrer">
+              WhatsApp
+            </a>
+          )}
+          {email && <a href={'mailto:' + email}>{email}</a>}
+          {phone && <a href={'tel:+' + phone}>{business.phone}</a>}
+        </div>
+      )}
+      {strip.length === 3 && (
+        <figure>
+          <div class="strip">
+            {strip.map((photo) => (
+              <div>
+                <Photo photo={photo} sizes="15vw" />
+              </div>
+            ))}
+          </div>
+          {strip.some((photo) => photo.ownership !== 'studio') && (
+            <figcaption>
+              <a href="/credits/">Sample photography</a>
+            </figcaption>
+          )}
+        </figure>
+      )}
+    </header>
+    <div class="form-wrap">
+      <Inquiry />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    gap: 8vw;
+    padding-bottom: clamp(5rem, 9vw, 10rem);
+  }
+  .eyebrow {
+    margin-bottom: 1.4rem;
+  }
+  .display {
+    font-size: clamp(4.2rem, 8.2vw, 10rem);
+  }
+  .lead {
+    max-width: 28em;
+    margin-top: 1.5rem;
+    text-wrap: pretty;
+  }
+  .booking-note {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.96rem;
+  }
+  .direct {
+    display: flex;
+    gap: 0.65rem 1.5rem;
+    margin-top: 1.6rem;
+    flex-wrap: wrap;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  figure {
+    margin-top: clamp(2rem, 4vw, 5rem);
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.45rem;
+  }
+  .strip div {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  figcaption {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 0.76rem;
+    margin-top: 0.8rem;
+  }
+  .form-wrap {
+    padding-top: 0.25rem;
+  }
+  @media (max-width: 60rem) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.75rem;
+    }
+    figure {
+      display: none;
+    }
+    .eyebrow {
+      margin-bottom: 0.8rem;
+    }
+  }
+</style>

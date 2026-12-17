@@ -1,0 +1,223 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Photo from '../../components/Photo.astro';
+import { serviceById, visibleServices } from '../../config/services';
+import { photos } from '../../lib/photos';
+
+const rows = visibleServices
+  .filter((service) => service.id !== 'custom')
+  .map((service) => ({
+    service,
+    cover:
+      photos.find((photo) => photo.id === service.featuredImage) ||
+      photos.find((photo) => photo.service === service.id),
+  }));
+const custom = serviceById('custom');
+---
+
+<Layout
+  title="Photography services"
+  description="Explore wedding, event, graduation, portrait and custom photography ideas. Choose an occasion and style to ask Genzora Studios about availability."
+>
+  <header class="wrap page-intro intro">
+    <div>
+      <p class="eyebrow">Photography services</p>
+      <h1 class="display">
+        What we <em>capture.</em>
+      </h1>
+    </div>
+    <div class="explain">
+      <p class="lead">
+        Choose an occasion to explore styles and plan a request. Availability is confirmed individually.
+      </p>
+      {rows.some((row) => row.cover && row.cover.ownership !== 'studio') && (
+        <a class="credits" href="/credits/">
+          Sample photography credits
+        </a>
+      )}
+    </div>
+  </header>
+
+  <div class="wrap catalog">
+    {rows.map(({ service, cover }, i) => (
+      <article class="row">
+        <span class="number meta" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        {cover && (
+          <div class="cover">
+            <Photo photo={cover} sizes="(max-width: 640px) 90vw, 22vw" eager={i === 0} />
+          </div>
+        )}
+        <div class="story">
+          <h2>
+            <a href={'/services/' + service.slug + '/'}>{service.name}</a>
+          </h2>
+          <p>{service.description}</p>
+          <span class="meta">{service.status === 'bookable' ? 'Open for bookings' : 'By inquiry'}</span>
+        </div>
+        <span class="arrow" aria-hidden="true">
+          <Icon name="arrow-up-right" />
+        </span>
+      </article>
+    ))}
+    {custom && (
+      <div class="custom">
+        <h2>Something else in mind?</h2>
+        <a class="btn" href="/contact/?service=custom">
+          {custom.name} <Icon name="arrow-up-right" />
+        </a>
+      </div>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem 4vw;
+  }
+  .display {
+    margin-top: 1.4rem;
+    font-size: clamp(3.3rem, 6.5vw, 7.5rem);
+  }
+  .explain {
+    max-width: 29rem;
+    flex: 1 1 20rem;
+  }
+  .credits {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .credits:hover {
+    color: var(--accent);
+  }
+  .catalog {
+    padding-bottom: clamp(4rem, 7vw, 8rem);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 2rem 25% 1fr auto;
+    gap: 3.25vw;
+    border-top: 1px solid var(--line);
+    padding-block: clamp(1.25rem, 2.5vw, 3rem);
+  }
+  .row h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .number {
+    align-self: start;
+    color: var(--muted);
+  }
+  .cover {
+    overflow: hidden;
+    aspect-ratio: 1.6;
+  }
+  .cover :global(img) {
+    transition: transform 0.65s var(--ease);
+  }
+  .story {
+    grid-column: 3;
+  }
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 4.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .story p {
+    margin: 0.85rem 0 1rem;
+    color: var(--muted);
+    max-width: 35em;
+    line-height: 1.55;
+  }
+  .story .meta {
+    color: var(--muted);
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: clamp(2.75rem, 4.6vw, 5.25rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    transition:
+      color 0.3s,
+      background 0.3s;
+  }
+  .arrow :global(svg) {
+    width: 42%;
+    height: auto;
+  }
+  .row:is(:hover, :focus-within) .arrow {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row:is(:hover, :focus-within) .cover :global(img) {
+      transform: scale(1.055);
+    }
+  }
+  .custom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: clamp(3rem, 6vw, 7rem);
+  }
+  @media (max-width: 62rem) {
+    .number {
+      display: none;
+    }
+    .row {
+      grid-template-columns: 28% 1fr auto;
+    }
+    .story {
+      grid-column: 2;
+    }
+    .cover {
+      aspect-ratio: 1;
+    }
+  }
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 1.4rem 0.65rem;
+      padding-block: 1.8rem;
+    }
+    .story {
+      grid-column: 1;
+    }
+    .story p {
+      margin-block: 0.7rem 0.85rem;
+    }
+    .cover {
+      grid-column: 1 / -1;
+      aspect-ratio: 1.55;
+    }
+    .arrow {
+      width: 2.5rem;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 7.2vw, 2.4rem);
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

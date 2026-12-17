@@ -1,0 +1,199 @@
+---
+import { business as b } from '../config/business';
+import { photos } from '../lib/photos';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import Logo from './brand/Logo.astro';
+interface Props {
+  full?: boolean;
+}
+const { full } = Astro.props;
+const p = b.photographer;
+const portrait = photos.find((f) => f.id === p.portrait && f.ownership === 'studio');
+const credits = [
+  ['Interests', p.interests],
+  ['Experience', p.experience],
+  ['Creative approach', p.philosophy],
+  ['Equipment', p.equipment],
+  ['Qualifications', p.qualifications],
+  ['Achievements', p.achievements],
+  ['Location', b.location],
+  ['Languages', b.languages.join(', ')],
+  ['Travel', b.travel],
+];
+const values = [
+  ['Z', 'Zeal', 'The split second when a quiet room erupts in celebration.'],
+  ['O', 'Originality', 'A new angle on a familiar face or place.'],
+  ['R', 'Rhythm', 'The pause between two steps on the dance floor.'],
+  ['A', 'Art', 'The way colour and light turn a moment into a print.'],
+];
+---
+
+<section class="studio wrap block">
+  <div class="identity">
+    <div class="word">
+      <Logo />
+    </div>
+    <div class="story">
+      <h2 class="eyebrow">Behind the name</h2>
+      <p class="lead">
+        Say it <strong>{b.pronunciation}</strong>. GEN stands for the connection between generations.
+        The four letters that follow describe what we look for in a frame.
+      </p>
+      <div class="values">
+        {values.map(([letter, name, desc]) => (
+          <details name="values">
+            <summary>
+              <b>{letter}</b> {name} <Icon name="plus" size={18} />
+            </summary>
+            <p>{desc}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="lens">
+    <div>
+      <p class="eyebrow">Behind the lens</p>
+      <h2 class="heading">
+        {p.name || 'The art of'}
+        {!p.name && (
+          <>
+            <br />
+            <em>remembering.</em>
+          </>
+        )}
+      </h2>
+      {portrait && (
+        <div class="portrait">
+          <Photo photo={portrait} />
+        </div>
+      )}
+    </div>
+    <div>
+      <p class="lead">
+        {p.biography ||
+          'Genzora Studios is an independent photography studio. We’re drawn to the way people hold on to a moment, from the nervous smile before a ceremony to the embrace after a graduation.'}
+      </p>
+      {full ? (
+        <>
+          <p class="lead">
+            A portrait can be carefully composed or caught on the way out the door. What matters is
+            recognising yourself in it years later.
+          </p>
+          {credits.some(([, v]) => v) && (
+            <dl>
+              {credits
+                .filter(([, v]) => v)
+                .map(([label, val]) => (
+                  <>
+                    <dt>{label}</dt>
+                    <dd>{val}</dd>
+                  </>
+                ))}
+            </dl>
+          )}
+        </>
+      ) : (
+        <a class="inline-link" href="/about/">
+          About the studio <Icon name="arrow-up-right" size={17} />
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+<style>
+  .studio {
+    border-top: 1px solid var(--line);
+  }
+  .identity,
+  .lens {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    gap: 10%;
+    align-items: center;
+  }
+  .lens {
+    margin-top: var(--space);
+    padding-top: var(--space);
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .word {
+    max-width: 38rem;
+  }
+  .lead {
+    margin-top: 1.5rem;
+  }
+  .lead strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .values {
+    margin-top: 1.8rem;
+  }
+  details {
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    padding: 0.85rem 0;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  b {
+    width: 1rem;
+    color: var(--accent);
+  }
+  details:nth-child(2) b {
+    color: #a597ff;
+  }
+  details:nth-child(3) b {
+    color: var(--coral);
+  }
+  details:nth-child(4) b {
+    color: var(--cyan);
+  }
+  details p {
+    padding: 0 0 1.25rem 3rem;
+    color: var(--muted);
+  }
+  summary :global(svg) {
+    margin-left: auto;
+  }
+  details[open] :global(svg) {
+    rotate: 45deg;
+  }
+  .portrait {
+    margin-top: 2rem;
+    max-width: 23rem;
+  }
+  .inline-link {
+    margin-top: 2rem;
+  }
+  dt {
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+  dd {
+    color: var(--muted);
+  }
+  @media (max-width: 780px) {
+    .identity,
+    .lens {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .word {
+      max-width: 24rem;
+    }
+    .lens .lead:first-child {
+      margin: 0;
+    }
+  }
+</style>

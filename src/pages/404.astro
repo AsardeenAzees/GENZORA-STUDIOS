@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout
+  title="Page not found"
+  description="Return to the Genzora Studios homepage or explore the photography portfolio."
+  error
+>
+  <div class="wrap block">
+    <p class="eyebrow">404 · Page not found</p>
+    <h1 class="display">
+      Out of <em>frame.</em>
+    </h1>
+    <p class="lead">This link doesn’t lead to a page. Try the portfolio or head back home.</p>
+    <div>
+      <a href="/" class="btn">
+        Back home <Icon name="arrow-up-right" />
+      </a>
+      <a class="btn outline" href="/portfolio/">
+        Explore portfolio
+      </a>
+    </div>
+  </div>
+</Layout>
+<style>
+  .block div {
+    margin-top: 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>

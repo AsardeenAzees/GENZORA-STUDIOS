@@ -1,0 +1,52 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import { photos } from '../lib/photos';
+import Gallery from '../components/Gallery.astro';
+import Finder from '../components/Finder.astro';
+import Capture from '../components/Capture.astro';
+import Collections from '../components/Collections.astro';
+import Studio from '../components/Studio.astro';
+import Process from '../components/Process.astro';
+import Closing from '../components/Closing.astro';
+import Icon from '../components/Icon.astro';
+import { business } from '../config/business';
+---
+
+<Layout title={business.seo.title} description={business.seo.description}>
+  <Hero />
+  <section class="wrap block" id="selected">
+    <div class="row-heading">
+      <h2 class="heading">
+        Selected <em>Frames.</em>
+      </h2>
+      <a class="inline-link" href="/portfolio/">
+        Full portfolio <Icon name="arrow-up-right" />
+      </a>
+    </div>
+    <Gallery selected images={photos.filter((p) => p.featured).slice(0, 10)} />
+  </section>
+  {business.features.frameFinder && <Finder />}
+  <Capture />
+  <Collections limit={3} />
+  <Studio />
+  <Process />
+  <Closing />
+</Layout>
+<style>
+  @supports (content-visibility: auto) {
+    :global(#selected ~ *) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 800px;
+    }
+    #selected {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 250vw;
+    }
+    @media (max-width: 680px) {
+      #selected {
+        contain-intrinsic-block-size: auto 940vw;
+      }
+    }
+  }
+</style>

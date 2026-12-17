@@ -1,0 +1,99 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { collections, type Collection } from '../../config/collections';
+import { photos } from '../../lib/photos';
+import { serviceById } from '../../config/services';
+import Gallery from '../../components/Gallery.astro';
+import Collections from '../../components/Collections.astro';
+import Icon from '../../components/Icon.astro';
+export function getStaticPaths() {
+  return collections
+    .filter((c) => photos.some((p) => p.collection === c.slug))
+    .map((c) => ({ params: { collection: c.slug }, props: { collection: c } }));
+}
+interface Props {
+  collection: Collection;
+}
+const { collection: c } = Astro.props;
+const images = photos.filter((p) => p.collection === c.slug);
+const service = serviceById(c.slug);
+---
+
+<Layout title={c.name + ' · ' + c.label} description={c.description} gallery={images}>
+  <div class="wrap page-intro">
+    <nav aria-label="Breadcrumb">
+      <a href="/portfolio/">Portfolio</a> / {c.label}
+    </nav>
+    <h1 class="display">
+      {c.name}
+      <em>.</em>
+    </h1>
+    <div class="row">
+      <p class="lead">{c.description}</p>
+      <div class="share">
+        <button class="btn outline" hidden>
+          Share collection <Icon name="share" size={17} />
+        </button>
+        <span role="status"></span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <Gallery images={images} />
+    {service && (
+      <a class="btn" href={'/contact/?service=' + service.id}>
+        Inquire about a shoot <Icon name="arrow-up-right" />
+      </a>
+    )}
+  </div>
+  <Collections exclude={c.slug} limit={3} />
+</Layout>
+<style>
+  nav {
+    display: flex;
+    gap: 1rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .share span {
+    display: block;
+    color: var(--muted);
+    max-width: 24em;
+    overflow-wrap: anywhere;
+  }
+</style>
+<script>
+  const share = document.querySelector<HTMLButtonElement>('.share button')!;
+  share.hidden = false;
+  share.onclick = async () => {
+    const url = location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (e) {
+        if (e instanceof Error && e.name === 'AbortError') return;
+      }
+    }
+    const note = document.querySelector('.share span')!;
+    try {
+      await navigator.clipboard.writeText(url);
+      note.textContent = 'Link copied';
+    } catch {
+      note.textContent = url;
+    }
+  };
+</script>

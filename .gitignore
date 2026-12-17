@@ -1,0 +1,14 @@
+node_modules/
+.astro/
+.local/
+dist/
+.env*
+.wrangler/
+.dev.vars*
+test-results/
+playwright-report/
+lighthouse-*.json
+*.log
+.DS_Store
+originals/
+coverage/

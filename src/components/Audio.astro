@@ -1,0 +1,60 @@
+---
+import { business, canPlay } from '../config/business';
+const { audio } = business;
+---
+
+{canPlay(business) && (
+  <div id="sound">
+    <audio preload="none" data-file={audio.file}></audio>
+    <button type="button" id="play">
+      Play music
+    </button>
+    <button type="button" id="mute" hidden>
+      Mute
+    </button>
+    <span role="status"></span>
+  </div>
+)}
+<style>
+  #sound {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+    padding-block: 0.75rem;
+  }
+  #sound button {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 44px;
+  }
+</style>
+<script>
+  const sound = document.querySelector('#sound');
+  if (sound) {
+    const audio = sound.querySelector('audio')!;
+    const play = sound.querySelector<HTMLButtonElement>('#play')!;
+    const mute = sound.querySelector<HTMLButtonElement>('#mute')!;
+    play.onclick = async () => {
+      if (!audio.paused) {
+        audio.pause();
+        return;
+      }
+      if (!audio.src) audio.src = audio.dataset.file!;
+      try {
+        await audio.play();
+        mute.hidden = false;
+        play.textContent = 'Pause music';
+      } catch {
+        sound.querySelector('span')!.textContent = 'Music unavailable.';
+      }
+    };
+    audio.onpause = () => {
+      play.textContent = 'Play music';
+    };
+    mute.onclick = () => {
+      audio.muted = !audio.muted;
+      mute.textContent = audio.muted ? 'Unmute' : 'Mute';
+    };
+  }
+</script>

@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Photo from '../components/Photo.astro';
+import { photos } from '../lib/photos';
+import { business as b, canPlay, safeUrl } from '../config/business';
+const samples = photos.filter((p) => p.ownership !== 'studio');
+---
+
+<Layout
+  title="Photography & design credits"
+  description="Find the photographers, original sources and licenses for the images displayed as photographic inspiration at Genzora Studios."
+>
+  <div class="wrap page-intro">
+    <p class="eyebrow">Attribution</p>
+    <h1 class="display">Credits.</h1>
+    {samples.length > 0 && (
+      <p class="lead">
+        These sample photographs illustrate styles and occasions. Their respective photographers made
+        them independently of Genzora Studios. The people shown have no implied connection to the
+        studio.
+      </p>
+    )}
+  </div>
+  <div class="wrap list">
+    {samples.map((p) => (
+      <article>
+        <div>
+          <Photo photo={p} decorative sizes="75px" />
+        </div>
+        <div>
+          <h2>{p.caption}</h2>
+          <p>{p.author}</p>
+        </div>
+        <div>
+          {safeUrl(p.source) && <a href={p.source}>Original photo</a>}
+          <br />
+          {safeUrl(p.licenseUrl) && <a href={p.licenseUrl}>{p.license}</a>}
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="wrap prose">
+    <h2>Type and identity</h2>
+    <p>
+      DM Sans and Instrument Serif are self-hosted under the SIL Open Font License.{' '}
+      <a href="/fonts/dm-sans.txt">DM Sans license</a> ·{' '}
+      <a href="/fonts/instrument-serif.txt">Instrument Serif license</a>
+    </p>
+    <p>The wordmark, monogram and ZORA Sequence were created for Genzora Studios.</p>
+    {canPlay(b) && (
+      <>
+        <h2>Music</h2>
+        <p>
+          {b.audio.title} by {b.audio.author} · <a href={b.audio.source}>{b.audio.license}</a>
+        </p>
+      </>
+    )}
+  </div>
+</Layout>
+<style>
+  .list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 5vw;
+  }
+  article {
+    display: grid;
+    grid-template-columns: 75px 1fr auto;
+    align-items: center;
+    gap: 1.2rem;
+    border-top: 1px solid var(--line);
+    padding: 1rem 0;
+  }
+  article div:first-child {
+    aspect-ratio: 0.84;
+  }
+  h2 {
+    font-size: 1.15rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  article p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  article div:last-child {
+    font-size: 0.8rem;
+    line-height: 2;
+    text-align: right;
+  }
+  article a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  article a:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 1000px) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 470px) {
+    article {
+      grid-template-columns: 50px 1fr;
+      gap: 0.6rem 1rem;
+    }
+    article div:last-child {
+      grid-column: 2;
+      display: flex;
+      gap: 0.6rem;
+    }
+    article br {
+      display: none;
+    }
+  }
+</style>

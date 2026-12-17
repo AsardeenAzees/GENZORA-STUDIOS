@@ -1,0 +1,155 @@
+---
+import { business } from '../config/business';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import { photos } from '../lib/photos';
+const steps = [
+  ['The inquiry', 'Tell us about your occasion and the photographs you have in mind.'],
+  ['The details', 'Discuss the date, location and the style you’re drawn to.'],
+  ['The quotation', 'Review the quotation and confirm arrangements with the studio.'],
+  ['The shoot', 'Bring the people who matter and enjoy your day.'],
+];
+---
+
+<div class="wrap process">
+  <section>
+    <h2 class="heading">
+      How it <em>works.</em>
+    </h2>
+    <ol>
+      {steps.map(([name, copy], i) => (
+        <li>
+          <span class="meta">0{i + 1} /</span>
+          <h3>{name}</h3>
+          <p>{copy}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+  {business.testimonials
+    .filter((t) => t.approved)
+    .map((t) => (
+      <figure>
+        <blockquote>{t.quote}</blockquote>
+        <figcaption>{t.name}</figcaption>
+      </figure>
+    ))}
+  {business.stories
+    .filter((t) => t.approved)
+    .map((t) => {
+      const photo = photos.find((p) => p.id === t.photo && p.ownership === 'studio');
+      return (
+        photo && (
+          <article>
+            <p class="eyebrow">{t.type}</p>
+            <h3>{t.title}</h3>
+            <Photo photo={photo} />
+            <p>{t.text}</p>
+          </article>
+        )
+      );
+    })}
+  {business.pricing
+    .filter((t) => t.approved)
+    .map((t) => (
+      <p>
+        {t.name} · {business.currency} {t.price}
+      </p>
+    ))}
+  <section class="faq">
+    <h2 class="heading">
+      Questions<em>?</em>
+    </h2>
+    <div>
+      {business.faqs.map(([q, a]) => (
+        <details>
+          <summary>
+            {q} <Icon name="plus" size={18} />
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</div>
+<style>
+  section {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space);
+  }
+  ol {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+    list-style: none;
+    padding: 0;
+  }
+  .meta {
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 1.65rem;
+    margin: 1.3rem 0 0.8rem;
+  }
+  p {
+    color: var(--muted);
+    max-width: 38em;
+  }
+  .faq {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 2rem;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: clamp(1.1rem, 1.4vw, 1.4rem);
+    padding: 1.4rem 0;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] :global(svg) {
+    rotate: 45deg;
+  }
+  details p {
+    padding-bottom: 1.5rem;
+  }
+  figure,
+  article {
+    max-width: 40rem;
+    margin: 3rem auto;
+  }
+  blockquote {
+    font-size: 2rem;
+  }
+  article :global(picture) {
+    max-height: 60vh;
+    overflow: hidden;
+  }
+  @media (max-width: 820px) {
+    ol {
+      grid-template-columns: 1fr 1fr;
+    }
+    .faq {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 510px) {
+    ol {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    h3 {
+      margin: 0.6rem 0;
+    }
+  }
+</style>

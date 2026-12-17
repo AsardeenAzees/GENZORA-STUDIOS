@@ -1,0 +1,42 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { photos } from '../../lib/photos';
+import Gallery from '../../components/Gallery.astro';
+import Collections from '../../components/Collections.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<Layout
+  title="Photography portfolio & collections"
+  description="Browse photography by style and occasion, including portraits, ceremonies and the Sri Lankan coast. Explore credited photographic inspiration."
+  gallery={photos}
+>
+  <div class="wrap page-intro">
+    <p class="eyebrow">Photography archive</p>
+    <div class="intro">
+      <h1 class="display">
+        Portfolio<em>.</em>
+      </h1>
+      <a href="#collections" class="inline-link">
+        Browse collections <Icon name="down" size={16} />
+      </a>
+    </div>
+  </div>
+  <div class="wrap">
+    <Gallery images={photos} filters />
+  </div>
+  <Collections />
+</Layout>
+<style>
+  .intro {
+    display: flex;
+    gap: 1.6rem;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+  .intro a {
+    margin-bottom: 0.25rem;
+  }
+</style>

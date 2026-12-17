@@ -1,0 +1,251 @@
+---
+import { moods } from '../config/moods';
+import { photos } from '../lib/photos';
+import { serviceById } from '../config/services';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+const options = moods
+  .map((m) => ({ ...m, frames: photos.filter((p) => p.moods.includes(m.id)).slice(0, 3) }))
+  .filter((m) => m.frames.length);
+---
+
+{options.length > 0 && (
+  <section id="find-your-frame" class="finder">
+    <div class="wrap">
+      <div class="row-heading">
+        <div>
+          <p class="eyebrow">Style finder</p>
+          <h2 class="heading">
+            Find Your <em>Frame.</em>
+          </h2>
+        </div>
+        <p>Choose a mood to explore the light, colour and composition.</p>
+      </div>
+      <div class="choices" aria-label="Choose a photography style" role="group">
+        {options.map((m, i) => (
+          <a
+            href={'/portfolio/?mood=' + m.id}
+            role="button"
+            data-mood={m.id}
+            style={{ '--tone': m.color }}
+            aria-pressed={i === 0}
+          >
+            {m.name}
+          </a>
+        ))}
+      </div>
+      <div class="results" aria-live="polite">
+        {options.map((m, i) => (
+          <article hidden={i !== 0} style={{ '--tone': m.color }}>
+            <a
+              class="stack"
+              href={'/portfolio/?mood=' + m.id}
+              aria-label={'Explore ' + m.name + ' photography'}
+            >
+              {m.frames.map((p) => (
+                <div class="print">
+                  <Photo photo={p} sizes="(max-width:760px) 55vw, 28vw" />
+                </div>
+              ))}
+            </a>
+            <div class="details">
+              <span class="meta">
+                {m.frames.some((p) => p.ownership !== 'studio') ? 'Sample frames' : 'Style'} / 0{i + 1}
+              </span>
+              <h3>{m.name}</h3>
+              <p class="lead">{m.description}</p>
+              <div class="ideas">
+                {m.services
+                  .map((id) => serviceById(id))
+                  .map((s) => s && <a href={'/services/' + s.slug + '/?mood=' + m.id}>{s.name}</a>)}
+              </div>
+              <a class="btn" href={'/contact/?mood=' + m.id}>
+                Book this style <Icon name="arrow-up-right" />
+              </a>
+              <a class="look" href={'/portfolio/?mood=' + m.id}>
+                View gallery
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <button class="clear" hidden>
+        Clear style selection
+      </button>
+    </div>
+  </section>
+)}
+<style>
+  .finder {
+    padding-block: var(--space);
+    background: var(--surface);
+  }
+  .row-heading > p {
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  .choices,
+  .ideas {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .choices a {
+    font-size: 0.93rem;
+    padding: 0.72rem 1.1rem;
+    border-radius: 3rem;
+    border: 1px solid #ffffff5a;
+    transition: 0.25s;
+  }
+  .choices a:hover {
+    border-color: var(--tone);
+  }
+  .choices a[aria-pressed='true'],
+  .btn {
+    color: var(--bg);
+    background: var(--tone);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 54% 1fr;
+    gap: 4%;
+    margin-top: clamp(3.5rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .stack {
+    width: 53%;
+    aspect-ratio: 0.78;
+    position: relative;
+    justify-self: center;
+    perspective: 1000px;
+    isolation: isolate;
+  }
+  .print {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-4deg);
+    border: clamp(0.28rem, 0.6vw, 0.7rem) solid var(--ink);
+    box-shadow: var(--shadow);
+    transition: transform 0.6s var(--ease);
+  }
+  .finder.changing .print {
+    animation: develop 0.55s var(--ease) backwards;
+  }
+  .print:first-child {
+    z-index: 2;
+  }
+  .print:nth-child(2) {
+    transform: rotate(12deg) translate3d(27%, 0, -65px);
+  }
+  .print:nth-child(3) {
+    transform: rotate(-17deg) translate3d(-24%, -2%, -90px);
+  }
+  .stack:is(:hover, :focus-visible) .print:first-child {
+    transform: rotateY(-7deg) translateZ(35px);
+  }
+  .stack:is(:hover, :focus-visible) .print:nth-child(2) {
+    transform: rotate(17deg) translate3d(39%, 0, -55px);
+  }
+  .stack:is(:hover, :focus-visible) .print:nth-child(3) {
+    transform: rotate(-19deg) translate3d(-40%, 0, -65px);
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+      scale: 0.88;
+      rotate: y 20deg;
+    }
+  }
+  .meta {
+    color: var(--tone);
+  }
+  h3 {
+    font-size: clamp(2.2rem, 4.2vw, 4.65rem);
+    margin: 1rem 0;
+  }
+  .ideas {
+    margin: 1.3rem 0 2.2rem;
+    gap: 1rem;
+  }
+  .ideas a,
+  .look,
+  .clear {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .look {
+    margin-left: 1.4rem;
+  }
+  .clear {
+    color: var(--muted);
+    margin: 2.5rem auto 0;
+    display: block;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 760px) {
+    article {
+      grid-template-columns: 1fr;
+      gap: 3.5rem;
+    }
+    .choices {
+      gap: 0.45rem;
+    }
+    .choices a {
+      font-size: 0.85rem;
+      padding: 0.58rem 0.8rem;
+    }
+    .stack {
+      max-width: 18rem;
+    }
+    .ideas {
+      font-size: 0.9rem;
+    }
+    .look {
+      margin-left: 0.85rem;
+    }
+  }
+</style>
+<script>
+  const finder = document.querySelector('.finder');
+  if (finder) {
+    const tabs = Array.from(finder.querySelectorAll<HTMLAnchorElement>('[data-mood]'));
+    const results = finder.querySelectorAll('article');
+    const clear = finder.querySelector<HTMLButtonElement>('.clear')!;
+    const key = 'genzora-mood';
+    function select(id: string) {
+      const index = tabs.findIndex((a) => a.dataset.mood === id);
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-pressed', String(i === index));
+        results[i].hidden = i !== Math.max(index, 0);
+      });
+      clear.hidden = index < 0;
+      try {
+        if (index < 0) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, id);
+      } catch {}
+    }
+    tabs.forEach((tab) => {
+      tab.onclick = (e) => {
+        if (!e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          finder!.classList.add('changing');
+          select(tab.dataset.mood!);
+        }
+      };
+      tab.onkeydown = (e) => {
+        if (e.key === ' ') {
+          e.preventDefault();
+          tab.click();
+        }
+      };
+    });
+    clear.onclick = () => {
+      select('');
+      tabs[0].focus();
+    };
+    try {
+      const id = sessionStorage.getItem(key);
+      if (id) select(id);
+    } catch {}
+  }
+</script>

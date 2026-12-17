@@ -1,0 +1,515 @@
+---
+import { photos } from '../lib/photos';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { business } from '../config/business';
+const slides = business.slides.flatMap((id) => photos.filter((p) => p.id === id));
+if (!slides.length && photos[0]) slides.push(photos[0]);
+const num = (i: number) => String(i).padStart(2, '0');
+const [opening, ...rest] = business.tagline.split('. ');
+const closing = rest.join('. ').replace(/\.$/, '');
+---
+
+<section class="hero" aria-label="Featured photography" aria-roledescription="carousel">
+  <div class="stage">
+    {slides.map((photo, i) => (
+      <div class:list={['slide', { active: i === 0 }, photo.id]} aria-hidden={i !== 0}>
+        {i === 0 ? (
+          <Photo photo={photo} sizes="(max-width:540px) 132vw, (max-width:850px) 110vh, 94vw" eager />
+        ) : (
+          <template>
+            <Photo photo={photo} sizes="(max-width:540px) 132vw, (max-width:850px) 110vh, 94vw" />
+          </template>
+        )}
+      </div>
+    ))}
+  </div>
+  <div class="wrap scene">
+    <div class="copy">
+      <p class="meta kicker">
+        <Icon name="focus" size={20} />
+        Creative photography studio
+      </p>
+      <h1>
+        {opening}.
+        {closing && <><br /><em>{closing}<span>.</span></em></>}
+      </h1>
+      <p class="tagline">Portraits, weddings and the moments in between.</p>
+      <div class="actions">
+        <a class="btn" href="/contact/">
+          Book a Shoot <Icon name="arrow-up-right" size={19} />
+        </a>
+        <a class="btn outline" href="/portfolio/">
+          <Icon name="grid" size={17} />
+          Explore the Work
+        </a>
+      </div>
+    </div>
+    <div class="strip">
+      {slides.length > 1 && (
+        <div class="steps">
+          <button class="circle prev" aria-label="Previous photograph">
+            <Icon name="left" />
+          </button>
+          <button class="circle next" aria-label="Next photograph">
+            <Icon name="right" />
+          </button>
+          <div class="counter meta">
+            <span class="now">01</span>
+            <span class="track">
+              <i style={{ width: 100 / slides.length + '%' }}></i>
+            </span>
+            <span>{num(slides.length)}</span>
+          </div>
+        </div>
+      )}
+      <a href="#selected" class="scroll meta">
+        <Icon name="down" size={17} /> Scroll to explore
+      </a>
+      {slides.length > 1 && (
+        <div class="thumbs" role="group" aria-label="Choose a photograph">
+          {slides.map((photo, i) => (
+            <button
+              aria-label={'Show ' + photo.caption}
+              aria-pressed={i === 0}
+              data-caption={photo.caption}
+            >
+              <Photo photo={photo} sizes="72px" decorative />
+            </button>
+          ))}
+        </div>
+      )}
+      {slides.some(p => p.ownership !== 'studio') &&
+        <a class="attribution" href="/credits/">Sample photography <Icon name="arrow-up-right" size={12}/></a>}
+    </div>
+    <div class="sr-only" role="status"></div>
+  </div>
+</section>
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    background: #100f10;
+    overflow: hidden;
+  }
+  .attribution {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 5px);
+    min-height: 24px;
+    font-size: 0.68rem;
+    color: #d2d0cd;
+  }
+  .attribution:hover { color: var(--accent) }
+  .stage,
+  .stage:after,
+  .slide {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .stage {
+    background: #0a0a0b;
+    touch-action: pan-y pinch-zoom;
+  }
+  .slide {
+    opacity: 0;
+    transition: opacity 0.7s ease;
+    left: 18%;
+    mask-image: linear-gradient(90deg, transparent, #000 32%);
+    transform: scale(1.04);
+    transition-property: opacity, transform;
+    transition-duration: 0.75s, 1.25s;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: none;
+  }
+  .slide.amber-light {
+    left: 12%;
+  }
+  .slide:not(.amber-light) {
+    left: 36%;
+  }
+  .slide.wedding-embrace :global(img) {
+    object-position: 50% 48% !important;
+  }
+  .stage:after {
+    content: '';
+    z-index: 0;
+    background:
+      linear-gradient(180deg, #080809a8 0%, transparent 24%, transparent 66%, #070708bf 100%),
+      linear-gradient(90deg, #090a0cbd, #0b0b0e99 25%, #0c0b0c40 54%, transparent 74%);
+  }
+  .scene {
+    min-height: max(42rem, 100svh);
+    display: grid;
+    align-items: center;
+    grid-template-rows: 1fr auto;
+    padding-top: clamp(7rem, 10vw, 11rem);
+    padding-bottom: clamp(2rem, 4.6vh, 4rem);
+    pointer-events: none;
+  }
+  .scene :is(a, button) {
+    pointer-events: auto;
+  }
+  .copy {
+    padding: 2.4rem 0 4.2rem;
+    pointer-events: auto;
+    width: fit-content;
+  }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: clamp(0.7rem, 0.89vw, 0.95rem);
+    letter-spacing: 0.165em;
+    margin-bottom: clamp(1.5rem, 2.1vw, 2.25rem);
+  }
+  .kicker :global(svg),
+  h1 span {
+    color: var(--accent);
+  }
+  h1 {
+    font-size: clamp(3rem, 6.55vw, 7.65rem);
+    line-height: 1;
+    letter-spacing: -0.061em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  h1 em {
+    font-size: 1.26em;
+    letter-spacing: -0.028em;
+    line-height: 0.99;
+  }
+  .tagline {
+    margin-top: clamp(1.25rem, 2vw, 2.2rem);
+    font-size: clamp(1rem, 1.32vw, 1.52rem);
+    letter-spacing: -0.012em;
+    color: #e1dedb;
+  }
+  .actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: clamp(1.8rem, 2.65vw, 3rem);
+  }
+  .actions .btn {
+    padding-inline: 1.65em;
+    gap: 1.25em;
+    font-size: clamp(0.95rem, 1.06vw, 1.18rem);
+    min-height: 3.65em;
+  }
+  .actions .outline {
+    gap: 0.8em;
+    background: #15151545;
+    backdrop-filter: blur(8px);
+  }
+  .actions .outline:hover {
+    background: var(--ink);
+  }
+  .strip,
+  .steps,
+  .counter,
+  .thumbs,
+  .scroll {
+    display: flex;
+    align-items: center;
+  }
+  .strip {
+    justify-content: space-between;
+    gap: 1.3rem;
+    position: relative;
+    min-height: 3rem;
+  }
+  .steps {
+    gap: 0.65rem;
+  }
+  .steps .circle {
+    border-color: #ffffff78;
+  }
+  .counter {
+    gap: 0.95rem;
+    margin-left: 1.1rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+  }
+  .counter span:last-child {
+    color: #c2c0bc;
+  }
+  .track {
+    width: clamp(4rem, 7.6vw, 9rem);
+    height: 2px;
+    background: #ffffff50;
+  }
+  .track i {
+    display: block;
+    background: var(--accent);
+    height: 100%;
+    transition: width 0.5s var(--ease);
+  }
+  .scroll {
+    gap: 0.7rem;
+    color: #edece9;
+    letter-spacing: 0.13em;
+    font-size: 0.67rem;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1rem;
+  }
+  .scroll:hover {
+    color: var(--accent);
+  }
+  .thumbs {
+    gap: clamp(0.55rem, 0.88vw, 1rem);
+  }
+  .thumbs button {
+    width: clamp(3.4rem, 4.55vw, 5.5rem);
+    aspect-ratio: 0.84;
+    position: relative;
+    transition: opacity 0.3s;
+    opacity: 0.72;
+  }
+  .thumbs button :global(picture) {
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .thumbs button:is(:hover, [aria-pressed='true']) {
+    opacity: 1;
+  }
+  .thumbs button[aria-pressed='true']:after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1.5px solid var(--accent);
+    border-radius: 7px;
+  }
+  :global(html:not(.js)) .steps,
+  :global(html:not(.js)) .thumbs {
+    display: none;
+  }
+  @media (min-aspect-ratio: 2/1) and (min-width: 1100px) {
+    .slide :global(img) {
+      object-position: 60% 35% !important;
+    }
+    .copy {
+      padding: 1.6rem 0 3rem;
+    }
+    .scene {
+      padding-top: 8rem;
+    }
+  }
+  @media (max-width: 1080px) {
+    .scroll {
+      display: none;
+    }
+    .slide.amber-light {
+      left: 18%;
+    }
+    .copy {
+      padding-bottom: 4rem;
+    }
+  }
+  @media (max-width: 850px) {
+    .thumbs button {
+      width: 3rem;
+    }
+    .steps {
+      gap: 0.45rem;
+    }
+    .counter {
+      margin-left: 0.5rem;
+      gap: 0.65rem;
+    }
+    .actions .btn {
+      min-height: 3.3rem;
+    }
+    .actions {
+      gap: 0.7rem;
+    }
+  }
+  @media (max-aspect-ratio: 4/5), (max-width: 700px) {
+    .scene {
+      min-height: max(40rem, 100svh);
+      padding-top: clamp(17rem, 36svh, 34rem);
+      padding-bottom: max(1.85rem, env(safe-area-inset-bottom));
+    }
+    .slide,
+    .slide:not(.amber-light),
+    .slide.amber-light {
+      left: 0;
+      bottom: 16%;
+      mask-image: none;
+    }
+    .slide.amber-light :global(img) {
+      object-position: 69% 35% !important;
+    }
+    .stage:after {
+      background: linear-gradient(
+        180deg,
+        #09090bc4,
+        transparent 23%,
+        #09090b0c 35%,
+        #09090bc7 62%,
+        #09090b 84%
+      );
+    }
+    .copy {
+      padding: 2.5rem 0 3rem;
+      align-self: end;
+      width: 100%;
+    }
+    h1 {
+      font-size: clamp(2.18rem, 10.4vw, 5.15rem);
+    }
+    h1 em {
+      font-size: 1.23em;
+    }
+    .kicker {
+      font-size: 0.65rem;
+      letter-spacing: 0.135em;
+      gap: 0.66rem;
+      margin-bottom: 1rem;
+    }
+    .tagline {
+      max-width: 24em;
+      line-height: 1.45;
+      margin-top: 1.3rem;
+      font-size: 0.95rem;
+    }
+    .actions {
+      margin-top: 1.7rem;
+      display: grid;
+      grid-template-columns: minmax(0, 9.1rem) minmax(0, 10.7rem);
+    }
+    .actions .btn {
+      font-size: 0.85rem;
+      padding-inline: 0.5em;
+      gap: 0.68em;
+      min-height: 3rem;
+    }
+    .track {
+      width: 2rem;
+    }
+    .counter {
+      font-size: 0.72rem;
+    }
+    .thumbs {
+      gap: 8px;
+    }
+    .thumbs button {
+      width: clamp(1.9rem, 8.6vw, 3.5rem);
+      aspect-ratio: 0.78;
+    }
+    .thumbs button[aria-pressed='true']:after {
+      inset: -3px;
+      border-width: 1px;
+    }
+    .strip {
+      gap: 0.8rem;
+    }
+  }
+  @media (max-width: 510px) {
+    .counter {
+      display: none;
+    }
+    .steps .circle {
+      width: 2.7rem;
+      height: 2.7rem;
+    }
+  }
+  @media (max-width: 374px) {
+    .copy {
+      padding: 1rem 0 2rem;
+    }
+    .thumbs button {
+      width: 8vw;
+    }
+    .steps .circle {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    .actions .btn {
+      padding-inline: 0.3em;
+      font-size: 0.77rem;
+      gap: 0.45em;
+    }
+    .actions .outline :global(svg) {
+      display: none;
+    }
+    .actions {
+      gap: 0.5rem;
+    }
+    .actions :global(svg) {
+      width: 15px;
+    }
+    .thumbs {
+      gap: 7px;
+    }
+  }
+  @media (max-height: 560px) and (orientation: landscape) {
+    .scene {
+      min-height: 36rem;
+      padding-top: 6rem;
+    }
+    .copy {
+      padding: 2rem 0;
+    }
+    h1 {
+      font-size: 3.25rem;
+    }
+    .tagline {
+      margin-top: 1rem;
+    }
+  }
+</style>
+<script>
+  const hero = document.querySelector('.hero')!;
+  const slides = [...hero.querySelectorAll<HTMLElement>('.slide')];
+  const buttons = [...hero.querySelectorAll<HTMLButtonElement>('.thumbs button')];
+  if (buttons.length) {
+    let active = 0;
+    function show(index: number) {
+      active = (index + slides.length) % slides.length;
+      const template = slides[active].querySelector('template');
+      if (template) template.replaceWith(template.content.cloneNode(true));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === active);
+        slide.setAttribute('aria-hidden', String(i !== active));
+        buttons[i].setAttribute('aria-pressed', String(i === active));
+      });
+      hero.querySelector('.now')!.textContent = String(active + 1).padStart(2, '0');
+      hero.querySelector('i')!.style.width = ((active + 1) * 100) / slides.length + '%';
+      hero.querySelector('[role=status]')!.textContent =
+        active + 1 + ' of ' + slides.length + ' · ' + buttons[active].dataset.caption;
+    }
+    buttons.forEach((btn, i) => (btn.onclick = () => show(i)));
+    hero.querySelector<HTMLButtonElement>('.prev')!.onclick = () => show(active - 1);
+    hero.querySelector<HTMLButtonElement>('.next')!.onclick = () => show(active + 1);
+    let start: Touch | undefined;
+    hero.addEventListener(
+      'touchstart',
+      (e) => {
+        const touches = (e as TouchEvent).touches;
+        start = touches.length === 1 ? touches[0] : undefined;
+      },
+      { passive: true },
+    );
+    hero.addEventListener(
+      'touchend',
+      (e) => {
+        if (!start) return;
+        const end = (e as TouchEvent).changedTouches[0];
+        const d = end.clientX - start.clientX;
+        if (Math.abs(d) > Math.max(65, Math.abs(end.clientY - start.clientY))) show(active - Math.sign(d));
+        start = undefined;
+      },
+      { passive: true },
+    );
+  }
+</script>
