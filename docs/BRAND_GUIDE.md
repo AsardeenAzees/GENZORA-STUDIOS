@@ -32,8 +32,19 @@ The [path source](../src/components/brand/mark.mjs) drives both [the component](
 
 Leave at least half a capital’s height clear around the artwork. Use the compact Z when the full name cannot be read. Keep the aspect ratio, negative spaces and colour sequence. Use monochrome on busy backgrounds, at small print sizes or when the colour version loses contrast. Never apply the watermark to a stock photograph. Photos in a commercial campaign need specific rights review.
 
-## Motion
+## GENZORA — Living Motion
 
-The ZORA Sequence introduces two frame corners, a short GEN reveal, angular Z wipe, focusing O, R sweep and rising A. The lockup and copy settle by 1.6 seconds. The sequence appears on the first eligible home view in a tab. A static logo remains available without scripting, on reduced motion, on low-core devices and with data saving. The full mark has one accessible name. Interactive meanings sit in native disclosures on the home and about pages.
+Keep the full word readable from first paint. On the first eligible homepage visit in a tab, two viewfinder corners frame the navigation mark for 1.6 seconds. The ongoing phrase starts with a slight dip in the light on GEN. Z pivots along its diagonal, the iris focuses, R marks two beats and A lifts. Leave the second half of each phrase quiet except for the revolving blades and soft reflection. The six blades turn around the original optical centre at (438, 50) in SVG coordinates. The clear centre must stay open even at the tightest point of focus.
+
+| Placement | Phrase | Full iris turn | Treatment |
+| --- | --- | --- | --- |
+| Navigation | 12 s | 36 s | Compact colour lockup |
+| Navigation up to 700 px | 12 s | 32 s | Smaller vertical excursion |
+| Behind the name | 12 s | 26 s | Full-width word, pointer perspective, selected letter lift |
+| Footer | 14 s | 42 s | Monochrome, no reflection, compact timing on small screens |
+
+On Home and About, the four letters in the exhibition are native radio controls. Select a letter by pointer, tap or arrow keys to reveal its meaning and a corresponding photograph. The active underline also changes length. This interaction uses CSS and works without scripts. Browsers without `:has()` show all four explanations. Keep each sample credit with its image. If a chosen photo is unpublished the explanation still appears.
+
+The motion preference and viewport observers in the shared layout control playback. Keep `data-motion-zone` on every instance. Print, reduced motion and script-free views keep the static lockup. The optional live reflection in the SVG generator stays off for exported brand assets. The SVG has a single accessible name.
 
 Check the artwork at actual avatar, mobile, desktop and print sizes. The owner still needs to check trademark, registration, domain and social availability before commercial use.

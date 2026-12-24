@@ -3,108 +3,207 @@ import { wordmark } from './mark.mjs';
 interface Props {
   animate?: boolean;
   mono?: boolean;
+  exhibition?: boolean;
 }
-const { animate, mono } = Astro.props;
+const { animate, mono, exhibition } = Astro.props;
 ---
 
-<span class:list={['wordmark', { sequence: animate }]}>
-  <Fragment set:html={wordmark({ mono: mono ? '#F5F3EE' : '' })} />
+<span class:list={['wordmark', { sequence: animate, mono, exhibition }]} data-motion-zone>
+  <Fragment
+    set:html={wordmark({ mono: mono ? '#F5F3EE' : '', lockup: !exhibition, optical: !mono })}
+  />
 </span>
 <style is:global>
   .wordmark {
     display: block;
     position: relative;
+    --beat: 12s;
+    --revolution: 36s;
+    --lift: -5%;
   }
   .wordmark svg {
     display: block;
     width: 100%;
     overflow: visible;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-intro] .sequence svg > * {
-      animation: letter 0.62s var(--ease) both;
+  .wordmark.exhibition {
+    --revolution: 26s;
+    --lift: -7%;
+  }
+  .wordmark.mono {
+    --beat: 14s;
+    --revolution: 42s;
+    --lift: -4%;
+  }
+  @media (max-width: 700px) {
+    .wordmark:not(.exhibition) {
+      --lift: -3%;
+      --revolution: 32s;
+    }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-motion='expressive'] .wordmark :where(.gen, .zeal, .rhythm, .art, .iris circle) {
       transform-box: fill-box;
       transform-origin: center;
+      animation: gen-anchor var(--beat) ease-in-out infinite;
     }
-    [data-intro] .sequence:before,
-    [data-intro] .sequence:after {
+    [data-motion='expressive'] .wordmark .zeal {
+      animation-name: zeal-cut;
+    }
+    [data-motion='expressive'] .wordmark .iris {
+      /* The aperture centre stays put, independent of the optional STUDIOS line. */
+      transform-box: view-box;
+      transform-origin: 438px 50px;
+      animation: lens var(--revolution) linear infinite;
+    }
+    [data-motion='expressive'] .wordmark .iris circle {
+      animation-name: iris-focus;
+    }
+    [data-motion='expressive'] .wordmark .glint {
+      animation: iris-glint var(--beat) ease-in-out infinite;
+    }
+    [data-motion='expressive'] .wordmark .rhythm {
+      animation-name: rhythm-sync;
+    }
+    [data-motion='expressive'] .wordmark .art {
+      animation-name: art-rise;
+    }
+    [data-motion='expressive'][data-intro] .sequence::before,
+    [data-motion='expressive'][data-intro] .sequence::after {
       content: '';
       position: absolute;
       inset: -9px auto auto -10px;
-      inline-size: 10px;
-      block-size: 10px;
-      border: 1px solid var(--accent);
+      width: 10px;
+      height: 10px;
+      border: solid var(--accent);
       border-width: 1px 0 0 1px;
-      animation: frame 1.6s both;
+      pointer-events: none;
+      animation: studio-focus 1.6s var(--ease) both;
     }
-    [data-intro] .sequence:after {
+    [data-motion='expressive'][data-intro] .sequence::after {
       inset: auto -10px -9px auto;
       border-width: 0 1px 1px 0;
     }
-    [data-intro] .sequence .zeal {
-      animation-name: slice;
-      animation-delay: 0.2s;
+    [data-motion='expressive'] .wordmark.exhibition svg {
+      transform: perspective(72rem) rotateX(calc(-4deg * var(--my, 0)))
+        rotateY(calc(3deg * var(--mx, 0)));
     }
-    [data-intro] .sequence .iris {
-      animation-name: lens;
-      animation-delay: 0.38s;
+    /* Independent translate leaves the recurring transform choreography intact. */
+    [data-motion='expressive'] .wordmark.exhibition svg > * {
+      transition: translate 600ms var(--ease);
     }
-    [data-intro] .sequence .rhythm {
-      animation-name: sweep;
-      animation-delay: 0.57s;
-    }
-    [data-intro] .sequence .art {
-      animation-delay: 0.72s;
-    }
-    [data-intro] .sequence .studios {
-      animation-name: unveil;
-      animation-delay: 0.95s;
-    }
-    [data-intro] .tagline {
-      animation: unveil 0.52s 1.08s var(--ease) backwards;
+    [data-motion='expressive'] .identity:has(#value-z:checked) .zeal,
+    [data-motion='expressive'] .identity:has(#value-o:checked) .iris,
+    [data-motion='expressive'] .identity:has(#value-r:checked) .rhythm,
+    [data-motion='expressive'] .identity:has(#value-a:checked) .art {
+      translate: 0 -4px;
     }
   }
-  @keyframes frame {
-    0%,
+  @keyframes studio-focus {
+    0% {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+    30%,
+    65% {
+      opacity: 0.88;
+      transform: scale(1);
+    }
     100% {
       opacity: 0;
-    }
-    20%,
-    75% {
-      opacity: 0.8;
+      transform: scale(0.75);
     }
   }
-  @keyframes letter {
-    from {
-      translate: 0 8px;
-      opacity: 0;
+  @keyframes gen-anchor {
+    0%,
+    9%,
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+    4% {
+      transform: translateY(-2%);
+      opacity: 0.78;
+    }
+  }
+  @keyframes zeal-cut {
+    0%,
+    5%,
+    17%,
+    100% {
+      transform: none;
+    }
+    9% {
+      transform: perspective(220px) rotateY(-23deg) skewX(-3deg) translateY(var(--lift));
+    }
+    12% {
+      transform: perspective(220px) rotateY(9deg) skewX(1deg) translateY(1%);
     }
   }
   @keyframes lens {
     from {
-      transform: rotate(-90deg) scale(0.56);
-      opacity: 0;
-    }
-  }
-  @keyframes slice {
-    from {
-      clip-path: polygon(0 0, 0 0, 0 0, 0 0);
+      transform: rotate(0deg);
     }
     to {
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      transform: rotate(360deg);
     }
   }
-  @keyframes sweep {
-    from {
-      clip-path: inset(0 100% 0 0);
+  @keyframes iris-focus {
+    0%,
+    12%,
+    23%,
+    100% {
+      transform: scale(1);
     }
-    to {
-      clip-path: inset(0);
+    16% {
+      transform: scale(0.74);
+    }
+    19% {
+      transform: scale(1.12);
     }
   }
-  @keyframes unveil {
-    from {
-      opacity: 0.35;
+  @keyframes iris-glint {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    16% {
+      opacity: 0.85;
+    }
+    37%,
+    80% {
+      opacity: 0.1;
+    }
+  }
+  @keyframes rhythm-sync {
+    0%,
+    18%,
+    31%,
+    100% {
+      transform: none;
+    }
+    21% {
+      transform: translateY(var(--lift)) skewX(-3deg);
+    }
+    24% {
+      transform: translateY(2%);
+    }
+    27% {
+      transform: translateY(-2%);
+    }
+  }
+  @keyframes art-rise {
+    0%,
+    26%,
+    40%,
+    100% {
+      transform: none;
+    }
+    31% {
+      transform: perspective(260px) translateY(var(--lift)) rotateX(25deg);
+    }
+    35% {
+      transform: translateY(-2%) scaleY(1.04);
     }
   }
 </style>

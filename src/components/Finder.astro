@@ -4,13 +4,37 @@ import { photos } from '../lib/photos';
 import { serviceById } from '../config/services';
 import Icon from './Icon.astro';
 import Photo from './Photo.astro';
+
+// Choose distinct lead prints while letting the published mood tags supply replacements.
+const covers: Record<string, string> = {
+  cinematic: 'sunlit-portrait',
+  monochrome: 'coastal-wind',
+  flash: 'dance-floor',
+  warm: 'sari-at-sunset',
+  soft: 'golden-afternoon',
+  editorial: 'windswept',
+  moody: 'wedding-lights',
+  documentary: 'hill-country-railway',
+};
 const options = moods
-  .map((m) => ({ ...m, frames: photos.filter((p) => p.moods.includes(m.id)).slice(0, 3) }))
+  .map((m) => {
+    const matches = photos.filter((p) => p.moods.includes(m.id));
+    const lead = matches.findIndex((p) => p.id === covers[m.id]);
+    if (lead > 0) matches.unshift(...matches.splice(lead, 1));
+    return { ...m, frames: matches.slice(0, 3) };
+  })
   .filter((m) => m.frames.length);
+const count = (value: number) => String(value).padStart(2, '0');
 ---
 
 {options.length > 0 && (
-  <section id="find-your-frame" class="finder">
+  <section
+    id="find-your-frame"
+    class="finder"
+    data-motion-zone
+    data-parallax
+    style={{ '--tone': options[0].color }}
+  >
     <div class="wrap">
       <div class="row-heading">
         <div>
@@ -22,35 +46,81 @@ const options = moods
         <p>Choose a mood to explore the light, colour and composition.</p>
       </div>
       <div class="choices" aria-label="Choose a photography style" role="group">
-        {options.map((m, i) => (
+        {options.map((m) => (
           <a
             href={'/portfolio/?mood=' + m.id}
-            role="button"
             data-mood={m.id}
             style={{ '--tone': m.color }}
-            aria-pressed={i === 0}
+            aria-controls="style-result"
           >
             {m.name}
           </a>
         ))}
       </div>
-      <div class="results" aria-live="polite">
-        {options.map((m, i) => (
-          <article hidden={i !== 0} style={{ '--tone': m.color }}>
-            <a
-              class="stack"
-              href={'/portfolio/?mood=' + m.id}
-              aria-label={'Explore ' + m.name + ' photography'}
-            >
-              {m.frames.map((p) => (
-                <div class="print">
-                  <Photo photo={p} sizes="(max-width:760px) 55vw, 28vw" />
-                </div>
-              ))}
-            </a>
-            <div class="details">
+      <div class="results" id="style-result">
+        <div class="table">
+          <div class="dial" aria-hidden="true">
+            <svg viewBox="0 0 200 200" fill="none" stroke="currentColor">
+              <circle
+                cx="100"
+                cy="100"
+                r="95"
+                pathLength="180"
+                stroke-width="2"
+                stroke-dasharray=".08 .92"
+              />
+              <circle
+                cx="100"
+                cy="100"
+                r="93.8"
+                pathLength="36"
+                stroke-width="4.4"
+                stroke-dasharray=".025 .975"
+              />
+              <circle
+                cx="100"
+                cy="100"
+                r="97"
+                pathLength="100"
+                stroke-width=".5"
+                stroke-dasharray="9 91"
+              />
+            </svg>
+          </div>
+          <a
+            class="stack"
+            href={'/portfolio/?mood=' + options[0].id}
+            aria-label={'Explore ' + options[0].name + ' photography'}
+          >
+            {options.map((m, i) => (
+              <div class="deck" data-style={m.id} hidden={i !== 0}>
+                {m.frames.map((photo, j) => (
+                  <div class="print" data-slot={j}>
+                    <Photo
+                      photo={photo}
+                      sizes="(max-width:760px) 54vw, (max-width:1650px) 27vw, 450px"
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </a>
+          <div class="turn" hidden>
+            <button class="circle" data-turn="-1" aria-label="Previous style photograph">
+              <Icon name="left" size={17} />
+            </button>
+            <span class="meta" role="status"></span>
+            <button class="circle" data-turn="1" aria-label="Next style photograph">
+              <Icon name="right" size={17} />
+            </button>
+          </div>
+        </div>
+        <div class="details" aria-live="polite">
+          {options.map((m, i) => (
+            <article hidden={i !== 0}>
               <span class="meta">
-                {m.frames.some((p) => p.ownership !== 'studio') ? 'Sample frames' : 'Style'} / 0{i + 1}
+                {m.frames.some((p) => p.ownership !== 'studio') ? 'Sample frames' : 'Style'}
+                <span aria-hidden="true"> / </span> {count(i + 1)}
               </span>
               <h3>{m.name}</h3>
               <p class="lead">{m.description}</p>
@@ -59,102 +129,213 @@ const options = moods
                   .map((id) => serviceById(id))
                   .map((s) => s && <a href={'/services/' + s.slug + '/?mood=' + m.id}>{s.name}</a>)}
               </div>
-              <a class="btn" href={'/contact/?mood=' + m.id}>
-                Book this style <Icon name="arrow-up-right" />
-              </a>
-              <a class="look" href={'/portfolio/?mood=' + m.id}>
-                View gallery
-              </a>
-            </div>
-          </article>
-        ))}
+              <div class="actions">
+                <a class="btn" href={'/contact/?mood=' + m.id}>
+                  Book this style <Icon name="arrow-up-right" />
+                </a>
+                <a class="look" href={'/portfolio/?mood=' + m.id}>
+                  View gallery
+                </a>
+              </div>
+            </article>
+          ))}
+          <button class="clear" hidden>
+            Clear style selection
+          </button>
+        </div>
       </div>
-      <button class="clear" hidden>
-        Clear style selection
-      </button>
     </div>
   </section>
 )}
 <style>
   .finder {
     padding-block: var(--space);
-    background: var(--surface);
+    overflow: clip;
+    background: #161618;
+    isolation: isolate;
   }
   .row-heading > p {
     color: var(--muted);
     font-size: 1.05rem;
+    max-width: 28ch;
+    text-wrap: balance;
   }
-  .choices,
-  .ideas {
+  .choices {
     display: flex;
-    gap: 0.65rem;
     flex-wrap: wrap;
+    gap: 0 1.5rem;
+    justify-content: space-between;
+    border-block: 1px solid var(--line);
   }
   .choices a {
-    font-size: 0.93rem;
-    padding: 0.72rem 1.1rem;
-    border-radius: 3rem;
-    border: 1px solid #ffffff5a;
-    transition: 0.25s;
+    font-size: clamp(0.86rem, 1.05vw, 1rem);
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 0.55rem;
+    min-height: 3.6rem;
+    color: #dcdad8;
+    transition: color 0.3s;
+    letter-spacing: -0.018em;
   }
-  .choices a:hover {
-    border-color: var(--tone);
-  }
-  .choices a[aria-pressed='true'],
-  .btn {
-    color: var(--bg);
+  .choices a::before {
+    content: '';
+    width: 0.48rem;
+    aspect-ratio: 1;
+    flex: none;
     background: var(--tone);
+    border-radius: 50%;
+    transition: box-shadow 0.32s var(--ease);
   }
-  article {
+  .choices a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--tone);
+    transform: scaleX(0);
+    transition: transform 0.45s var(--ease);
+    transform-origin: left;
+  }
+  .choices a:is(:hover, [aria-pressed='true']) {
+    color: var(--tone);
+  }
+  .choices a[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+  .choices a[aria-pressed='true']::before {
+    box-shadow:
+      0 0 0 3px #161618,
+      0 0 0 4px var(--tone);
+  }
+  .results {
     display: grid;
-    grid-template-columns: 54% 1fr;
-    gap: 4%;
-    margin-top: clamp(3.5rem, 6vw, 6rem);
+    grid-template-columns: 54% minmax(0, 1fr);
+    gap: 6%;
+    margin-top: clamp(3rem, 5vw, 5.5rem);
     align-items: center;
   }
-  .stack {
-    width: 53%;
-    aspect-ratio: 0.78;
+  .table {
     position: relative;
-    justify-self: center;
-    perspective: 1000px;
-    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    --controls: clamp(5.25rem, 8.5vw, 8rem);
+    padding-bottom: var(--controls);
+  }
+  .dial {
+    position: absolute;
+    z-index: -1;
+    width: 82%;
+    aspect-ratio: 1;
+    inset: 0 0 var(--controls);
+    margin: auto;
+    border-radius: 50%;
+    color: var(--tone);
+    transition: color 0.72s var(--ease);
+  }
+  .dial::before {
+    content: '';
+    position: absolute;
+    inset: -19%;
+    background: radial-gradient(circle, currentColor, transparent 69%);
+    opacity: 0.3;
+  }
+  .dial svg {
+    opacity: 0.68;
+    transform: rotate(calc(-111deg + var(--step, 0) * 45deg + var(--turn, 0) * 24deg));
+    transition: transform 1s var(--ease);
+  }
+  .stack {
+    width: 52%;
+    aspect-ratio: 0.79;
+    position: relative;
+    perspective: 1050px;
+    touch-action: pan-y pinch-zoom;
+  }
+  .deck {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    --spread: 59%;
+    --splay: 15deg;
+    --lean: -4deg;
+    --tempo: 0.85s;
+  }
+  .deck[data-style='monochrome'] {
+    --lean: 0deg;
+    --splay: 0deg;
+    --spread: 66%;
+  }
+  .deck[data-style='flash'] {
+    --lean: 7deg;
+    --splay: 22deg;
+    --tempo: 0.43s;
+  }
+  .deck[data-style='warm'] {
+    --lean: 3deg;
+    --spread: 54%;
+  }
+  .deck[data-style='soft'] {
+    --lean: -2deg;
+    --splay: 9deg;
+    --tempo: 1.05s;
+  }
+  .deck[data-style='editorial'] {
+    --lean: 0deg;
+    --spread: 70%;
+    --splay: 5deg;
+  }
+  .deck[data-style='moody'] {
+    --lean: -6deg;
+    --splay: 22deg;
+    --spread: 51%;
+  }
+  .deck[data-style='documentary'] {
+    --lean: 2deg;
+    --splay: 12deg;
+    --spread: 62%;
   }
   .print {
     position: absolute;
     inset: 0;
-    transform: rotate(-4deg);
-    border: clamp(0.28rem, 0.6vw, 0.7rem) solid var(--ink);
-    box-shadow: var(--shadow);
-    transition: transform 0.6s var(--ease);
+    border: clamp(0.28rem, 0.55vw, 0.64rem) solid var(--ink);
+    box-shadow: 0 18px 36px -10px #0009;
+    transform: rotateZ(var(--lean));
+    transition: transform var(--tempo) cubic-bezier(0.24, 0.8, 0.2, 1.09);
+    pointer-events: none;
   }
-  .finder.changing .print {
-    animation: develop 0.55s var(--ease) backwards;
+  .print[data-slot='1'],
+  .print[data-slot='2'] {
+    transform: translate3d(calc(var(--side) * var(--spread)), 2%, -135px)
+      rotateY(calc(var(--side) * -14deg)) rotateZ(calc(var(--side) * var(--splay))) scale(0.86);
   }
-  .print:first-child {
-    z-index: 2;
+  .print[data-slot='1'] {
+    --side: 1;
   }
-  .print:nth-child(2) {
-    transform: rotate(12deg) translate3d(27%, 0, -65px);
+  .print[data-slot='2'] {
+    --side: -1;
   }
-  .print:nth-child(3) {
-    transform: rotate(-17deg) translate3d(-24%, -2%, -90px);
+  .turn {
+    display: flex;
+    position: absolute;
+    bottom: 0;
+    align-items: center;
+    gap: 1rem;
   }
-  .stack:is(:hover, :focus-visible) .print:first-child {
-    transform: rotateY(-7deg) translateZ(35px);
+  .turn .circle {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-color: #ffffff50;
   }
-  .stack:is(:hover, :focus-visible) .print:nth-child(2) {
-    transform: rotate(17deg) translate3d(39%, 0, -55px);
+  .stack[aria-busy] {
+    cursor: progress;
   }
-  .stack:is(:hover, :focus-visible) .print:nth-child(3) {
-    transform: rotate(-19deg) translate3d(-40%, 0, -65px);
+  .turn .circle:hover {
+    background: var(--tone);
   }
-  @keyframes develop {
-    from {
-      opacity: 0;
-      scale: 0.88;
-      rotate: y 20deg;
-    }
+  .details {
+    position: relative;
+    padding-bottom: 2.75rem;
   }
   .meta {
     color: var(--tone);
@@ -162,90 +343,226 @@ const options = moods
   h3 {
     font-size: clamp(2.2rem, 4.2vw, 4.65rem);
     margin: 1rem 0;
+    overflow-wrap: anywhere;
+  }
+  .ideas,
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
   }
   .ideas {
-    margin: 1.3rem 0 2.2rem;
-    gap: 1rem;
+    margin: 1.15rem 0 1.85rem;
   }
   .ideas a,
   .look,
   .clear {
     text-decoration: underline;
     text-underline-offset: 4px;
+    padding-block: 0.3em;
   }
-  .look {
-    margin-left: 1.4rem;
+  .ideas a:hover,
+  .look:hover,
+  .clear:hover {
+    color: var(--tone);
+  }
+  .btn {
+    background: var(--tone);
+  }
+  .btn:hover {
+    background: var(--ink);
   }
   .clear {
+    position: absolute;
+    left: 0;
+    bottom: -0.35rem;
     color: var(--muted);
-    margin: 2.5rem auto 0;
-    display: block;
-    font-size: 0.9rem;
+    min-height: 2.7rem;
+    font-size: 0.88rem;
   }
-  @media (max-width: 760px) {
-    article {
-      grid-template-columns: 1fr;
-      gap: 3.5rem;
+  :global(html[data-motion='expressive']) .deck {
+    transform: rotateY(calc(var(--mx, 0) * 9deg))
+      rotateX(calc(var(--my, 0) * -7deg + (var(--progress, 0.5) - 0.5) * 14deg))
+      rotateZ(calc(var(--velocity, 0) * -2.5deg));
+  }
+  :global(html[data-motion='expressive']) .finder[data-entered] .deck {
+    animation: develop var(--tempo) var(--ease);
+  }
+  :global(html[data-motion='expressive']) .finder[data-entered] h3 {
+    animation: focus-type 0.7s var(--ease);
+  }
+  :global(html[data-motion='expressive']) .dial::before {
+    animation: illuminate 10s ease-in-out infinite alternate;
+  }
+  @keyframes develop {
+    from {
+      translate: 0 5% -120px;
+      rotate: y -33deg;
     }
+  }
+  @keyframes focus-type {
+    from {
+      clip-path: inset(0 0 80%);
+      translate: 0 0.25em;
+    }
+    to {
+      clip-path: inset(-0.1em 0);
+    }
+  }
+  @keyframes illuminate {
+    from {
+      translate: -9% 6%;
+      opacity: 0.18;
+    }
+    to {
+      translate: 9% -6%;
+      opacity: 0.36;
+    }
+  }
+  @media (max-width: 1350px) {
     .choices {
-      gap: 0.45rem;
+      display: grid;
+      grid-template-columns: repeat(4, max-content);
     }
     .choices a {
-      font-size: 0.85rem;
-      padding: 0.58rem 0.8rem;
+      min-height: 3rem;
     }
-    .stack {
-      max-width: 18rem;
+  }
+  @media (max-width: 760px) {
+    .results {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+    .table {
+      --controls: clamp(5rem, 15vw, 6rem);
+      width: min(100%, 30rem);
+      justify-self: center;
+    }
+    .choices {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.9rem;
+    }
+    .choices a {
+      font-size: clamp(0.78rem, 3.55vw, 0.95rem);
+      min-height: 2.75rem;
+      padding: 0.4rem 0;
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+    .row-heading {
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .row-heading > p {
+      max-width: 100%;
+    }
+    .print[data-slot='1'],
+    .print[data-slot='2'] {
+      transform: translate3d(calc(var(--side) * var(--spread)), 2%, -78px)
+        rotateY(calc(var(--side) * -14deg)) rotateZ(calc(var(--side) * var(--splay))) scale(0.82);
     }
     .ideas {
       font-size: 0.9rem;
+      margin: 0.75rem 0 1.2rem;
+    }
+    .ideas,
+    .actions {
+      gap: 0.45rem 0.95rem;
     }
     .look {
-      margin-left: 0.85rem;
+      font-size: 0.91rem;
     }
   }
 </style>
 <script>
-  const finder = document.querySelector('.finder');
+  import { previewButtons, previewTray } from './preview';
+  const finder = document.querySelector<HTMLElement>('.finder');
   if (finder) {
-    const tabs = Array.from(finder.querySelectorAll<HTMLAnchorElement>('[data-mood]'));
+    const tabs = [...finder.querySelectorAll<HTMLAnchorElement>('[data-mood]')];
     const results = finder.querySelectorAll('article');
+    const stack = finder.querySelector<HTMLAnchorElement>('.stack')!;
+    const controls = finder.querySelector<HTMLElement>('.turn')!;
+    const counter = controls.querySelector('span')!;
     const clear = finder.querySelector<HTMLButtonElement>('.clear')!;
+    const develop = previewTray(stack);
     const key = 'genzora-mood';
-    function select(id: string) {
-      const index = tabs.findIndex((a) => a.dataset.mood === id);
+    let current = 0;
+    let turn = 0;
+
+    const rotate = (offset: number) => {
+      const prints = stack.children[current].querySelectorAll<HTMLElement>('.print');
+      const count = prints.length;
+      controls.hidden = count < 2;
+      turn += offset;
+      const front = ((turn % count) + count) % count;
+      prints.forEach((print, i) => {
+        const slot = (i + count - front) % count;
+        print.dataset.slot = String(slot);
+        print.setAttribute('aria-hidden', String(slot !== 0));
+      });
+      counter.textContent = [front + 1, count].map((n) => String(n).padStart(2, '0')).join(' / ');
+      finder.style.setProperty('--turn', String(turn));
+    };
+
+    const select = (index: number, deferred = false) => {
+      current = Math.max(index, 0);
       tabs.forEach((tab, i) => {
         tab.setAttribute('aria-pressed', String(i === index));
-        results[i].hidden = i !== Math.max(index, 0);
+        results[i].hidden = i !== current;
       });
+      const tab = tabs[current];
+      stack.href = tab.href;
+      stack.setAttribute('aria-label', 'Explore ' + tab.text.trim() + ' photography');
+      finder.style.setProperty('--tone', tab.style.getPropertyValue('--tone'));
+      finder.style.setProperty('--step', String(current));
+      turn = 0;
+      rotate(0);
+      void develop(current, deferred);
       clear.hidden = index < 0;
       try {
         if (index < 0) sessionStorage.removeItem(key);
-        else sessionStorage.setItem(key, id);
+        else sessionStorage.setItem(key, tab.dataset.mood!);
       } catch {}
-    }
-    tabs.forEach((tab) => {
-      tab.onclick = (e) => {
-        if (!e.ctrlKey && !e.metaKey) {
-          e.preventDefault();
-          finder!.classList.add('changing');
-          select(tab.dataset.mood!);
-        }
-      };
-      tab.onkeydown = (e) => {
-        if (e.key === ' ') {
-          e.preventDefault();
-          tab.click();
-        }
-      };
+    };
+    previewButtons(tabs, select);
+    controls.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach((button) => {
+      button.onclick = () => rotate(Number(button.dataset.turn));
     });
+    let origin: Touch | undefined;
+    stack.addEventListener(
+      'touchstart',
+      (event) => {
+        origin = event.touches.length === 1 ? event.touches[0] : undefined;
+      },
+      { passive: true },
+    );
+    stack.addEventListener(
+      'touchend',
+      (event) => {
+        if (!origin) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - origin.clientX;
+        if (Math.abs(dx) > Math.max(44, Math.abs(end.clientY - origin.clientY))) {
+          rotate(-Math.sign(dx));
+        }
+        origin = undefined;
+      },
+      { passive: true },
+    );
     clear.onclick = () => {
-      select('');
+      select(-1);
       tabs[0].focus();
     };
+    rotate(0);
     try {
       const id = sessionStorage.getItem(key);
-      if (id) select(id);
+      if (id)
+        select(
+          tabs.findIndex((tab) => tab.dataset.mood === id),
+          true,
+        );
     } catch {}
   }
 </script>

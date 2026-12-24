@@ -1,5 +1,29 @@
 # Genzora Studios verification
 
+## 20 December 2026 · GENZORA — LIVING MOTION
+
+**Local preview passed.** The static Astro build retains the configured business contacts, sample credits, launch checks and unindexed publication mode. No public release or message was sent.
+
+| Check | Result |
+| --- | --- |
+| `npm run verify` | Astro checked 56 files with zero errors, warnings or hints. All 40 unit tests passed. The build checked 654 renditions for 40 photos, generated 26 HTML pages and wrote Cloudflare headers. |
+| `npm run test:e2e` | All 75 tests passed in 6.2 minutes across Chromium, Firefox and WebKit. The suite includes the 51 existing cases and 24 additional browser cases. |
+| Motion | Sampled the revolving iris, recurring letter poses, moving hero, aperture mask, pointer tracking and scroll-driven print transforms. Checked offscreen and dialog suspension, simulated document visibility changes, two-core mode, OS preference changes, persisted motion settings and history navigation. |
+| Interactive photography | Verified keyboard focus changes, drag, touch alternatives, collection controls, style rotation, service selection, disclosure controls and the booking handoff. Tested without JavaScript, with unavailable images and under delayed delivery. |
+| Layout and accessibility | Reviewed desktop and mobile captures across the homepage. The responsive suite covered 320–1920 px and landscape. Automated accessibility checks passed on the primary pages and open viewer. |
+| Cloudflare | Wrangler 4.175.0 completed a local deploy dry run. No upload occurred. GitHub CI and live hosting were not run. |
+| Performance | The original local Lighthouse mobile score was 96. Three final runs scored 99 with LCP 1.9 s and CLS 0. See the [measurements and limitations](PERFORMANCE.md). |
+
+Review found that an SVG selector overrode the letter-specific animation names, the compact menu wrapped at 320 px and some off-axis images had not decoded when the strip entered. The fixes lower the shared rule’s specificity, reserve space for the menu and prepare the short strips near the viewport. Mobile service previews now respond to taps.
+
+The 3D effect uses CSS perspective and has no WebGL context to lose. Physical-device testing, field INP, assistive technology user sessions, real message delivery and public-host behavior remain unverified. The [launch checklist](LAUNCH_CHECKLIST.md) still applies.
+
+## 19–20 December 2026 · Contact details
+
+The local preview passed `npm run verify` with 38 unit tests and all 51 Playwright tests passed across Chromium, Firefox and WebKit. All 26 HTML pages included the configured phone, WhatsApp, email and Instagram links in the footer and retained `noindex`. Chromium checks at 320, 390 and 1440 pixels confirmed the About page details and the WhatsApp draft destination. Desktop and mobile layouts were reviewed. No message was sent. The canonical URL and business and media approvals remain unset.
+
+## Original preview
+
 17 December 2026 · Windows · Node 24.24.0 · Astro 7.5.2 · preview publication mode
 
 **Local preview passed verification. Public launch remains blocked.** A separate `PUBLICATION_MODE=launch` build stopped on missing canonical origin, WhatsApp number and explicit business and media approvals, as intended. This did not replace the verified preview output.

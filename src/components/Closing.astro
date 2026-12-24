@@ -2,10 +2,21 @@
 import Icon from './Icon.astro';
 import { business } from '../config/business';
 import { whatsappUrl } from '../lib/inquiry';
+import { photos } from '../lib/photos';
+import Photo from './Photo.astro';
 const wa = whatsappUrl(business.whatsapp);
+const scene = photos.find((photo) => photo.id === 'field-at-dusk');
 ---
 
-<section class="block">
+<section class="block closing" data-motion-zone data-parallax>
+  {scene && (
+    <div class="exposure" aria-hidden="true">
+      <Photo photo={scene} sizes="100vw" decorative />
+    </div>
+  )}
+  <div class="focus" aria-hidden="true">
+    <i></i>
+  </div>
   <div class="wrap">
     <h2 class="display">
       Your story deserves
@@ -13,7 +24,7 @@ const wa = whatsappUrl(business.whatsapp);
     </h2>
     <div class="actions">
       <a class="btn" href="/contact/">
-        Book Your Shoot <Icon name="arrow-up-right" />
+        Book a Shoot <Icon name="arrow-up-right" />
       </a>
       {wa && (
         <a class="btn outline" href={wa}>
@@ -21,6 +32,11 @@ const wa = whatsappUrl(business.whatsapp);
         </a>
       )}
     </div>
+    {scene && scene.ownership !== 'studio' && (
+      <a class="attribution" href="/credits/">
+        Sample by {scene.author}
+      </a>
+    )}
   </div>
 </section>
 <style>
@@ -28,6 +44,96 @@ const wa = whatsappUrl(business.whatsapp);
     text-align: center;
     border-top: 1px solid var(--line);
     background: #151516;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: clamp(6rem, 12vw, 15rem);
+  }
+  .exposure,
+  .exposure::after,
+  .focus {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .exposure::after {
+    content: '';
+    z-index: 1;
+    background:
+      linear-gradient(180deg, #10101266, #11101485 35%, #0d0d10b0 73%, #101012),
+      radial-gradient(ellipse closest-side, #100d10b0 20%, transparent 100%);
+  }
+  .exposure :global(picture) {
+    transform: scale(1.095) translate3d(calc(1% * var(--mx)), calc(8% * (var(--progress) - 0.5)), 0);
+  }
+  .focus {
+    inset: 8% var(--gutter);
+    margin-inline: auto;
+    max-width: var(--max);
+    transform: scale(calc(0.92 + var(--progress) * 0.16));
+    --rule: linear-gradient(#f5f3eeb0 0 0);
+    background:
+      var(--rule) top left,
+      var(--rule) top right,
+      var(--rule) bottom left,
+      var(--rule) bottom right,
+      var(--rule) top left,
+      var(--rule) top right,
+      var(--rule) bottom left,
+      var(--rule) bottom right;
+    background-repeat: no-repeat;
+    background-size:
+      2rem 1px,
+      2rem 1px,
+      2rem 1px,
+      2rem 1px,
+      1px 2rem,
+      1px 2rem,
+      1px 2rem,
+      1px 2rem;
+  }
+  .focus i {
+    position: absolute;
+    width: max(60vw, 35rem);
+    left: -30%;
+    top: -40%;
+    height: 160%;
+    background: radial-gradient(ellipse closest-side, #ffb28748, transparent);
+    border-radius: 50%;
+  }
+  :global(html[data-motion='expressive']:not([data-lite])) .focus i {
+    animation: light-leak 14s infinite ease-in-out alternate;
+  }
+  @keyframes light-leak {
+    from {
+      transform: translate3d(-14%, -15%, 0);
+    }
+    to {
+      transform: translate3d(80%, 25%, 0);
+      opacity: 0.22;
+    }
+  }
+  .attribution {
+    position: absolute;
+    bottom: 3%;
+    font: 0.75rem var(--mono);
+    color: var(--ink);
+    right: var(--gutter);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .actions .outline:not(:hover) {
+    background: #1010129c;
+  }
+  @media (max-width: 640px) {
+    .actions {
+      gap: 0.55rem;
+    }
+    .actions .btn {
+      padding-inline: 0.82rem;
+      gap: 0.5rem;
+    }
   }
   .actions {
     display: flex;

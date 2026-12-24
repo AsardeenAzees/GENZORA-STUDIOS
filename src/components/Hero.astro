@@ -10,19 +10,37 @@ const [opening, ...rest] = business.tagline.split('. ');
 const closing = rest.join('. ').replace(/\.$/, '');
 ---
 
-<section class="hero" aria-label="Featured photography" aria-roledescription="carousel">
+<section
+  class="hero"
+  aria-label="Featured photography"
+  aria-roledescription="carousel"
+  data-motion-zone
+  data-parallax
+>
   <div class="stage">
     {slides.map((photo, i) => (
       <div class:list={['slide', { active: i === 0 }, photo.id]} aria-hidden={i !== 0}>
         {i === 0 ? (
-          <Photo photo={photo} sizes="(max-width:540px) 132vw, (max-width:850px) 110vh, 94vw" eager />
+          <Photo photo={photo} sizes="(max-width:540px) 132vw, (max-height:560px) 94vw, (max-width:850px) 110vh, 94vw" eager />
         ) : (
           <template>
-            <Photo photo={photo} sizes="(max-width:540px) 132vw, (max-width:850px) 110vh, 94vw" />
+            <Photo photo={photo} sizes="(max-width:700px) 110vw, (max-aspect-ratio:4/5) 100vw, 68vw" />
           </template>
         )}
       </div>
     ))}
+    <div class="spill" aria-hidden="true"></div>
+  </div>
+  <div class="gate" aria-hidden="true">
+    <div class="brackets">
+      <span></span>
+      <span></span>
+      <div class="scale"></div>
+    </div>
+    <div class="film-label meta">
+      <span class="film-id">01</span>
+      <span class="film-name">{slides[0]?.caption}</span>
+    </div>
   </div>
   <div class="wrap scene">
     <div class="copy">
@@ -31,8 +49,10 @@ const closing = rest.join('. ').replace(/\.$/, '');
         Creative photography studio
       </p>
       <h1>
-        {opening}.
-        {closing && <><br /><em>{closing}<span>.</span></em></>}
+        <span class="line"><span>{opening}.</span></span>
+        {closing && (
+          <span class="line"><em>{closing}<span class="stop">.</span></em></span>
+        )}
       </h1>
       <p class="tagline">Portraits, weddings and the moments in between.</p>
       <div class="actions">
@@ -82,7 +102,7 @@ const closing = rest.join('. ').replace(/\.$/, '');
       {slides.some(p => p.ownership !== 'studio') &&
         <a class="attribution" href="/credits/">Sample photography <Icon name="arrow-up-right" size={12}/></a>}
     </div>
-    <div class="sr-only" role="status"></div>
+    <div class="sr-only" role="status" aria-atomic="true"></div>
   </div>
 </section>
 <style>
@@ -114,35 +134,122 @@ const closing = rest.join('. ').replace(/\.$/, '');
   .stage {
     background: #0a0a0b;
     touch-action: pan-y pinch-zoom;
+    isolation: isolate;
   }
   .slide {
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    left: 18%;
+    visibility: hidden;
+    overflow: hidden;
+    left: 36%;
     mask-image: linear-gradient(90deg, transparent, #000 32%);
-    transform: scale(1.04);
-    transition-property: opacity, transform;
-    transition-duration: 0.75s, 1.25s;
   }
   .slide.active {
-    opacity: 1;
-    transform: none;
+    visibility: visible;
+    z-index: 0;
   }
   .slide.amber-light {
     left: 12%;
   }
-  .slide:not(.amber-light) {
-    left: 36%;
+  .slide :global(picture) {
+    transform-origin: 57% 40%;
+  }
+  .hero:has(.slide.active :global(.failed)) .gate {
+    display: none;
+  }
+  .slide :global(.failed)::after {
+    position: absolute;
+    left: 66%;
+    top: 36%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--ink);
   }
   .slide.wedding-embrace :global(img) {
     object-position: 50% 48% !important;
   }
+  .spill {
+    position: absolute;
+    pointer-events: none;
+    inset: -8% auto auto 23%;
+    width: 48%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(ellipse closest-side, #ffba6454, #ff643c2b 35%, transparent);
+    opacity: 0;
+  }
   .stage:after {
     content: '';
-    z-index: 0;
+    z-index: 1;
     background:
-      linear-gradient(180deg, #080809a8 0%, transparent 24%, transparent 66%, #070708bf 100%),
-      linear-gradient(90deg, #090a0cbd, #0b0b0e99 25%, #0c0b0c40 54%, transparent 74%);
+      linear-gradient(180deg, #080809de, #08080966 10%, transparent 23%, transparent 60%, #070708de 100%),
+      linear-gradient(90deg, #090a0cbd, #0b0b0e99 25%, #0c0b0c65 52%, transparent 66%);
+  }
+  /* Floating finder glass. The marks surround the photograph, clear of eyes and captions. */
+  .gate {
+    position: absolute;
+    inset: 20% 13% 28% 56%;
+    pointer-events: none;
+    color: #fff;
+  }
+  .brackets,
+  .brackets span {
+    position: absolute;
+    inset: 0;
+  }
+  .brackets span::before,
+  .brackets span::after {
+    content: '';
+    position: absolute;
+    width: clamp(14px, 1.6vw, 26px);
+    aspect-ratio: 1;
+    border: 1px solid #fff9;
+    border-width: 1px 0 0 1px;
+  }
+  .brackets span::after {
+    right: 0;
+    transform: scaleX(-1);
+  }
+  .brackets span + span {
+    transform: scaleY(-1);
+  }
+  .scale {
+    position: absolute;
+    height: 109px;
+    right: 0;
+    top: calc(50% - 54px);
+    width: 10px;
+    background:
+      repeating-linear-gradient(#fff9 0 1px, transparent 1px 36px),
+      repeating-linear-gradient(#fff7 0 1px, transparent 1px 9px) right / 4px 100% no-repeat;
+  }
+  .scale::after {
+    content: '';
+    position: absolute;
+    inset: 54px 0 auto -6px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .film-label {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 1.2rem);
+    display: flex;
+    gap: 0.85rem;
+    align-items: center;
+    letter-spacing: 0.16em;
+    text-shadow: 0 1px 4px #000, 0 1px 10px #000;
+    font-size: clamp(0.65rem, 0.8vw, 0.82rem);
+  }
+  .film-id {
+    display: flex;
+    gap: inherit;
+    align-items: center;
+    color: var(--accent);
+  }
+  .film-id::after {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
   }
   .scene {
     min-height: max(42rem, 100svh);
@@ -170,18 +277,27 @@ const closing = rest.join('. ').replace(/\.$/, '');
     margin-bottom: clamp(1.5rem, 2.1vw, 2.25rem);
   }
   .kicker :global(svg),
-  h1 span {
+  .stop {
     color: var(--accent);
   }
   h1 {
-    font-size: clamp(3rem, 6.55vw, 7.65rem);
+    font-size: clamp(3rem, 6.5vw, 7.65rem);
     line-height: 1;
     letter-spacing: -0.061em;
     font-weight: 500;
     white-space: nowrap;
   }
+  .line {
+    display: block;
+    perspective: 700px;
+  }
+  .line > * {
+    display: block;
+    width: fit-content;
+    transform-origin: left bottom;
+  }
   h1 em {
-    font-size: 1.26em;
+    font-size: 1.32em;
     letter-spacing: -0.028em;
     line-height: 0.99;
   }
@@ -206,8 +322,7 @@ const closing = rest.join('. ').replace(/\.$/, '');
   }
   .actions .outline {
     gap: 0.8em;
-    background: #15151545;
-    backdrop-filter: blur(8px);
+    background: #10101280;
   }
   .actions .outline:hover {
     background: var(--ink);
@@ -279,6 +394,13 @@ const closing = rest.join('. ').replace(/\.$/, '');
     border-radius: 4px;
     overflow: hidden;
   }
+  .thumbs button :global(.failed) {
+    padding: 0;
+    min-height: 0;
+  }
+  .thumbs button :global(.failed)::after {
+    content: '—';
+  }
   .thumbs button:is(:hover, [aria-pressed='true']) {
     opacity: 1;
   }
@@ -292,6 +414,103 @@ const closing = rest.join('. ').replace(/\.$/, '');
   :global(html:not(.js)) .steps,
   :global(html:not(.js)) .thumbs {
     display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-motion='expressive']) .hero {
+      --pan-x: calc(-1.25% * var(--mx, 0));
+      --pan-y: calc(-1% * var(--my, 0) + 5% * (var(--progress, 0.5) - 0.5));
+      --drift-x: calc(6% * var(--mx, 0));
+      --drift-y: calc(4% * var(--my, 0) - 18% * (var(--progress, 0.5) - 0.5));
+    }
+    :global(html[data-motion='expressive']:not([data-lite])) .slide:is(.active, .leaving) :global(picture:not(.failed)) {
+      translate: var(--pan-x) var(--pan-y);
+      animation: dolly 15s ease-in-out infinite alternate;
+    }
+    :global(html[data-motion='expressive']:not([data-lite])) .slide.leaving :global(picture:not(.failed)) {
+      animation-play-state: paused;
+    }
+    :global(html[data-motion='expressive']) .gate {
+      translate: var(--drift-x) var(--drift-y);
+    }
+    :global(html[data-motion='expressive']) .brackets {
+      animation: metering 9s ease-in-out infinite;
+    }
+    :global(html[data-motion='expressive']) .scale::after {
+      animation: meter-needle 9s ease-in-out infinite;
+    }
+    :global(html[data-motion='expressive']:not([data-lite])) .spill {
+      translate: calc(18% * var(--mx, 0)) calc(12% * var(--my, 0));
+      animation: sidelight 14s ease-in-out infinite alternate;
+    }
+    :global(html[data-motion='expressive']) .line > * {
+      animation: expose-line 0.85s var(--ease) backwards;
+    }
+    :global(html[data-motion='expressive']) .line em {
+      animation-delay: 0.14s;
+      animation-duration: 1s;
+    }
+    :global(html[data-motion='expressive']) .thumbs :global(img) {
+      transition: transform 0.6s var(--ease);
+    }
+    :global(html[data-motion='expressive']) .thumbs button:is(:hover,:focus-visible) :global(img) {
+      transform: scale(1.12);
+    }
+    /* Keep the developed frame underneath until the six aperture blades clear. */
+    :global(html[data-motion='expressive']) .slide.leaving {
+      animation: hold 0.85s;
+    }
+    :global(html[data-motion='expressive']:not([data-lite])) .slide.exposing.active {
+      animation: aperture 0.8s var(--ease);
+    }
+    :global(html[data-motion='expressive'][data-lite]) .slide.exposing.active {
+      animation: hold 0.32s reverse;
+    }
+  }
+  @keyframes hold {
+    from { visibility: visible; opacity: 1; }
+    to { visibility: hidden; opacity: 0; }
+  }
+  @keyframes aperture {
+    from {
+      opacity: 0.42;
+      clip-path: polygon(53% 40%, 54% 41%, 54% 42%, 53% 43%, 52% 42%, 52% 41%);
+    }
+    62% {
+      opacity: 1;
+      clip-path: polygon(24% -15%, 83% -9%, 103% 47%, 77% 99%, 17% 96%, -4% 39%);
+    }
+    to {
+      clip-path: polygon(-15% -45%, 114% -30%, 150% 70%, 86% 151%, -24% 126%, -69% 36%);
+    }
+  }
+  @keyframes dolly {
+    from { transform: scale(1.05); }
+    to { transform: scale(1.12) translate(-0.9%, 0.9%); }
+  }
+  @keyframes sidelight {
+    from { transform: translate(-20%, -18%); opacity: 0.28; }
+    60% { opacity: 0.84; }
+    to { transform: translate(49%, 18%); opacity: 0.18; }
+  }
+  @keyframes metering {
+    0%, 68%, 100% { transform: scale(1); opacity: 0.83; }
+    50% { transform: scale(1.035); opacity: 0.61; }
+    61% { transform: scale(0.965); opacity: 1; }
+  }
+  @keyframes meter-needle {
+    0%, 68%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-27px); }
+    61% { transform: translateY(9px); }
+  }
+  @keyframes expose-line {
+    from {
+      clip-path: inset(-15% -10% 43% -8%);
+      transform: translate3d(0, 0.49em, -55px) rotateX(-35deg);
+    }
+    to {
+      clip-path: inset(-15% -10% -30% -8%);
+      transform: none;
+    }
   }
   @media (min-aspect-ratio: 2/1) and (min-width: 1100px) {
     .slide :global(img) {
@@ -310,6 +529,9 @@ const closing = rest.join('. ').replace(/\.$/, '');
     }
     .slide.amber-light {
       left: 18%;
+    }
+    .gate {
+      inset: 23% 9% 26% 58%;
     }
     .copy {
       padding-bottom: 4rem;
@@ -340,7 +562,6 @@ const closing = rest.join('. ').replace(/\.$/, '');
       padding-bottom: max(1.85rem, env(safe-area-inset-bottom));
     }
     .slide,
-    .slide:not(.amber-light),
     .slide.amber-light {
       left: 0;
       bottom: 16%;
@@ -349,13 +570,35 @@ const closing = rest.join('. ').replace(/\.$/, '');
     .slide.amber-light :global(img) {
       object-position: 69% 35% !important;
     }
+    .slide.wedding-embrace {
+      bottom: 25%;
+    }
+    .slide :global(.failed)::after {
+      left: 50%;
+    }
+    .gate {
+      inset: 16% 11% auto 11%;
+      /* Reserve the bottom caption and controls when a short screen grows past 100svh. */
+      height: clamp(9rem, 84% - 22rem - 24vw, 31%);
+    }
+    .scale {
+      display: none;
+    }
+    .film-label {
+      display: none;
+    }
+    .spill {
+      inset: 8% auto auto -10%;
+      width: 68%;
+    }
     .stage:after {
       background: linear-gradient(
         180deg,
-        #09090bc4,
+        #09090bde,
+        #09090b6b 9%,
         transparent 23%,
-        #09090b0c 35%,
-        #09090bc7 62%,
+        #09090b0c 32%,
+        #09090bde 59%,
         #09090b 84%
       );
     }
@@ -365,10 +608,10 @@ const closing = rest.join('. ').replace(/\.$/, '');
       width: 100%;
     }
     h1 {
-      font-size: clamp(2.18rem, 10.4vw, 5.15rem);
+      font-size: clamp(2.18rem, 11.25vw, 5.15rem);
     }
     h1 em {
-      font-size: 1.23em;
+      font-size: 1.35em;
     }
     .kicker {
       font-size: 0.65rem;
@@ -453,6 +696,9 @@ const closing = rest.join('. ').replace(/\.$/, '');
     }
   }
   @media (max-height: 560px) and (orientation: landscape) {
+    .gate {
+      display: none;
+    }
     .scene {
       min-height: 36rem;
       padding-top: 6rem;
@@ -461,42 +707,113 @@ const closing = rest.join('. ').replace(/\.$/, '');
       padding: 2rem 0;
     }
     h1 {
-      font-size: 3.25rem;
+      font-size: min(3.25rem, 6.4vw);
     }
     .tagline {
       margin-top: 1rem;
     }
   }
+  @media (min-width: 540px) and (max-width: 700px) and (max-height: 560px) and (orientation: landscape) {
+    .slide :global(.failed)::after {
+      left: 68%;
+    }
+    .slide,
+    .slide.amber-light,
+    .slide.wedding-embrace {
+      left: 28%;
+      bottom: 0;
+      mask-image: linear-gradient(90deg, transparent, #000 44%);
+    }
+    .stage:after {
+      background:
+        linear-gradient(180deg, #080809d9, transparent 25%, transparent 60%, #070708df),
+        linear-gradient(90deg, #090a0cbb 38%, transparent 69%);
+    }
+    .tagline {
+      max-width: 44vw;
+    }
+    .counter {
+      display: none;
+    }
+  }
 </style>
 <script>
-  const hero = document.querySelector('.hero')!;
+  const hero = document.querySelector<HTMLElement>('.hero')!;
   const slides = [...hero.querySelectorAll<HTMLElement>('.slide')];
   const buttons = [...hero.querySelectorAll<HTMLButtonElement>('.thumbs button')];
   if (buttons.length) {
     let active = 0;
-    function show(index: number) {
-      active = (index + slides.length) % slides.length;
-      const template = slides[active].querySelector('template');
-      if (template) template.replaceWith(template.content.cloneNode(true));
-      slides.forEach((slide, i) => {
-        slide.classList.toggle('active', i === active);
-        slide.setAttribute('aria-hidden', String(i !== active));
-        buttons[i].setAttribute('aria-pressed', String(i === active));
-      });
-      hero.querySelector('.now')!.textContent = String(active + 1).padStart(2, '0');
-      hero.querySelector('i')!.style.width = ((active + 1) * 100) / slides.length + '%';
-      hero.querySelector('[role=status]')!.textContent =
-        active + 1 + ' of ' + slides.length + ' · ' + buttons[active].dataset.caption;
+    let requested = 0;
+    const status = hero.querySelector<HTMLElement>('[role=status]')!;
+    const number = (i: number) => String(i + 1).padStart(2, '0');
+    // A new selection may interrupt either half of an iris transition.
+    for (const frame of slides) {
+      const clear = (event: AnimationEvent) => {
+        if (event.target === frame && !frame.getAnimations().length) {
+          frame.classList.remove('leaving', 'exposing');
+        }
+      };
+      frame.addEventListener('animationend', clear);
+      frame.addEventListener('animationcancel', clear);
     }
-    buttons.forEach((btn, i) => (btn.onclick = () => show(i)));
-    hero.querySelector<HTMLButtonElement>('.prev')!.onclick = () => show(active - 1);
-    hero.querySelector<HTMLButtonElement>('.next')!.onclick = () => show(active + 1);
+    function select(i: number) {
+      requested = i;
+      buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(i === n)));
+      hero.querySelector('.now')!.textContent = number(i);
+      hero.querySelector<HTMLElement>('.track i')!.style.width = ((i + 1) * 100) / slides.length + '%';
+    }
+    async function show(index: number) {
+      const next = (index + slides.length) % slides.length;
+      select(next);
+      if (active === next) return;
+      const slide = slides[next];
+      const template = slide.querySelector('template');
+      if (template) template.replaceWith(template.content);
+      const img = slide.querySelector('img')!;
+      img.loading = 'eager';
+      // Preserve the current photograph during network delays and ignore stale requests.
+      try {
+        await img.decode();
+      } catch {
+        if (next === requested && !img.naturalWidth) {
+          select(active);
+          status.textContent = buttons[next].dataset.caption + ' is unavailable.';
+          return;
+        }
+      }
+      if (next !== requested || next === active) return;
+      const previous = slides[active];
+      for (const frame of slides) frame.classList.remove('leaving', 'exposing');
+      previous.classList.remove('active');
+      previous.setAttribute('aria-hidden', 'true');
+      slide.classList.add('active');
+      slide.setAttribute('aria-hidden', 'false');
+      if (document.documentElement.dataset.motion === 'expressive') {
+        previous.classList.add('leaving');
+        slide.classList.add('exposing');
+      }
+      active = next;
+      hero.querySelector('.film-id')!.textContent = number(next);
+      hero.querySelector('.film-name')!.textContent = buttons[next].dataset.caption!;
+      status.textContent = next + 1 + ' of ' + slides.length + ' · ' + buttons[next].dataset.caption;
+    }
+    buttons.forEach((btn, i) => {
+      btn.onclick = () => show(i);
+      btn.onkeydown = (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        show(i + (event.key === 'ArrowRight' ? 1 : -1));
+        buttons[requested].focus();
+      };
+    });
+    hero.querySelector<HTMLButtonElement>('.prev')!.onclick = () => show(requested - 1);
+    hero.querySelector<HTMLButtonElement>('.next')!.onclick = () => show(requested + 1);
     let start: Touch | undefined;
     hero.addEventListener(
       'touchstart',
       (e) => {
         const touches = (e as TouchEvent).touches;
-        start = touches.length === 1 ? touches[0] : undefined;
+        start = touches.length === 1 && !(e.target as Element).closest('a,button') ? touches[0] : undefined;
       },
       { passive: true },
     );
@@ -506,7 +823,7 @@ const closing = rest.join('. ').replace(/\.$/, '');
         if (!start) return;
         const end = (e as TouchEvent).changedTouches[0];
         const d = end.clientX - start.clientX;
-        if (Math.abs(d) > Math.max(65, Math.abs(end.clientY - start.clientY))) show(active - Math.sign(d));
+        if (Math.abs(d) > Math.max(65, Math.abs(end.clientY - start.clientY))) show(requested - Math.sign(d));
         start = undefined;
       },
       { passive: true },

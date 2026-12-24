@@ -3,11 +3,18 @@ import { visibleServices, serviceById } from '../config/services';
 import Icon from './Icon.astro';
 import { photos } from '../lib/photos';
 import Photo from './Photo.astro';
-const items = visibleServices.filter((s) => s.id !== 'custom');
+
+const items = visibleServices
+  .filter((s) => s.id !== 'custom')
+  .map((s) => ({
+    ...s,
+    cover: photos.find((p) => p.id === s.featuredImage) ?? photos.find((p) => p.service === s.id),
+  }));
 const custom = serviceById('custom');
+const number = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section class="wrap capture">
+<section class="wrap capture" data-motion-zone data-parallax>
   <div class="row-heading">
     <div>
       <p class="eyebrow">What we capture</p>
@@ -21,26 +28,59 @@ const custom = serviceById('custom');
   </div>
   <div class="menu">
     <div class="list">
-      <p>Choose an occasion to inquire about availability.</p>
-      {items.map((s, i) => (
-        <a href={'/services/' + s.slug + '/'} data-index={i}>
-          <span class="meta">{String(i + 1).padStart(2, '0')}</span>
-          {s.name} <Icon name="arrow-up-right" />
-        </a>
-      ))}
+      <div class="categories" role="group" aria-label="Choose an occasion">
+        {items.map((s, i) => (
+          <a href={'/services/' + s.slug + '/'} data-service={s.id} aria-controls="service-preview">
+            <span class="meta" aria-hidden="true">
+              {number(i)}
+            </span>
+            <span class="name">{s.name}</span>
+            <Icon name="focus" />
+          </a>
+        ))}
+      </div>
       {custom && (
-        <a class="special" href="/contact/?service=custom">
+        <a class="special inline-link" href="/contact/?service=custom">
           {custom.name} <Icon name="arrow-up-right" />
         </a>
       )}
     </div>
-    <div class="covers">
-      {items.map((s) => {
-        const image =
-          photos.find((p) => p.id === s.featuredImage) || photos.find((p) => p.service === s.id);
-        return <div hidden={items[0] !== s}>{image && <Photo photo={image} sizes="42vw" />}</div>;
-      })}
-    </div>
+    {items.length > 0 && (
+      <div class="preview" id="service-preview">
+        <div class="covers">
+          {items.map(({ cover, name }, i) => (
+            <div hidden={i !== 0}>
+              {cover ? (
+                <>
+                  <Photo photo={cover} sizes="(max-width:760px) 90vw, 41vw" />
+                  {cover.ownership !== 'studio' && (
+                    <span class="label meta">Sample photography</span>
+                  )}
+                </>
+              ) : (
+                <p class="lead">Ask the studio about {name} photography.</p>
+              )}
+            </div>
+          ))}
+        </div>
+        <div aria-live="polite">
+          {items.map((s, i) => (
+            <article hidden={i !== 0}>
+              <h3 class="sr-only">{s.name}</h3>
+              <p>{s.description}</p>
+              <div class="links">
+                <a class="inline-link" href={'/services/' + s.slug + '/'}>
+                  Explore service <Icon name="arrow-up-right" size={17} />
+                </a>
+                <a class="inline-link ask" href={'/contact/?service=' + s.id}>
+                  Ask about dates <Icon name="arrow-up-right" size={17} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
   </div>
 </section>
 <style>
@@ -49,73 +89,224 @@ const custom = serviceById('custom');
   }
   .menu {
     display: grid;
-    grid-template-columns: 50% 42%;
-    gap: 8%;
+    grid-template-columns: 48% 45%;
+    gap: 7%;
     align-items: center;
   }
-  .list p {
-    color: var(--muted);
-    margin-bottom: 1.3rem;
-  }
-  .list a {
+  .categories a {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: 1.3rem;
     line-height: 1.2;
-    padding: 1.15rem 0;
+    padding: clamp(1rem, 1.35vw, 1.65rem) 0;
     border-top: 1px solid var(--line);
-    font-size: clamp(1.35rem, 2vw, 2.4rem);
+    font-size: clamp(1.28rem, 2.25vw, 2.5rem);
     letter-spacing: -0.045em;
+    transition: color 0.25s;
   }
-  .list a:hover,
-  .list .special {
+  .categories a::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    background: currentColor;
+    height: 1px;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.5s var(--ease);
+  }
+  .categories a[aria-pressed='true']::before {
+    transform: scaleX(1);
+  }
+  .categories a:is(:hover, :focus-visible, [aria-pressed='true']),
+  .ask {
     color: var(--accent);
   }
-  .list a :global(svg) {
-    margin-left: auto;
+  .name {
+    transition:
+      transform 0.45s var(--ease),
+      font-weight 0.4s;
   }
-  .meta {
+  .categories a[aria-pressed='true'] .name {
+    font-weight: 550;
+  }
+  .categories a :global(svg) {
+    margin-left: auto;
+    opacity: 0.32;
+    transform: rotate(-45deg) scale(0.72);
+    transition:
+      opacity 0.3s,
+      transform 0.6s var(--ease);
+  }
+  .categories a[aria-pressed='true'] :global(svg) {
+    opacity: 1;
+    transform: none;
+  }
+  .special {
+    margin-top: 1.15rem;
+  }
+  .categories .meta {
     color: var(--muted);
   }
+  .preview {
+    min-width: 0;
+    perspective: 1150px;
+  }
   .covers {
-    aspect-ratio: 0.82;
+    aspect-ratio: 1.08;
     position: relative;
+    background: var(--surface);
+    isolation: isolate;
   }
   .covers > div {
     position: absolute;
     inset: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
   }
-  .capture:is(:hover, :focus-within) .covers > div {
-    animation: enter 0.5s var(--ease);
+  .covers :global(picture) {
+    position: absolute;
+    inset: 0;
   }
-  @keyframes enter {
+  .covers p {
+    padding: 2rem;
+  }
+  .label {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    padding: 0.42rem 0.65rem;
+    background: #101012dc;
+    font-size: 0.65rem;
+  }
+  .covers::after {
+    content: '';
+    position: absolute;
+    inset: -8px -8px auto auto;
+    width: 14%;
+    aspect-ratio: 1;
+    border: solid var(--accent);
+    border-width: 2px 2px 0 0;
+    pointer-events: none;
+  }
+  .covers[aria-busy]::after {
+    width: 100%;
+    animation: meter 1.4s var(--ease) infinite alternate;
+  }
+  article p {
+    font-size: clamp(1rem, 1.35vw, 1.34rem);
+    margin-top: 1.2rem;
+    color: var(--ink);
+    text-wrap: pretty;
+    min-height: 3.1em;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-top: 0.7rem;
+    font-size: 0.96rem;
+  }
+  :global(html[data-motion='expressive']) .covers {
+    transform: rotateX(calc(var(--my, 0) * -2deg)) rotateY(calc(var(--mx, 0) * 3deg));
+  }
+  :global(html[data-motion='expressive']) .capture[data-entered] .covers :global(picture) {
+    animation: expose 0.62s var(--ease) backwards;
+  }
+  :global(html[data-motion='expressive']) .capture[data-entered] article p {
+    animation: description 0.48s var(--ease);
+  }
+  @keyframes meter {
     from {
-      clip-path: inset(0 100% 0 0);
+      scale: 0.25 1;
+      transform-origin: right;
+    }
+    to {
+      scale: 1 1;
+      transform-origin: right;
+    }
+  }
+  @keyframes expose {
+    from {
+      transform: scale(1.08) translateY(-3%);
+    }
+  }
+  @keyframes description {
+    from {
+      clip-path: inset(0 0 90%);
+      translate: 0 0.5em;
     }
     to {
       clip-path: inset(0);
     }
   }
-  @media (max-width: 780px) {
-    .menu {
-      display: block;
+  @media (min-width: 761px) {
+    :global(html[data-motion='expressive']) .categories a[aria-pressed='true'] .name {
+      transform: translateX(0.4em);
     }
-    .covers {
+  }
+  @media (max-width: 760px) {
+    .menu {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+    }
+    .categories a {
+      font-size: clamp(0.95rem, 3.9vw, 1.2rem);
+      letter-spacing: -0.025em;
+      gap: 0.6rem;
+      padding: 0.7rem 0;
+      min-height: 3.4rem;
+    }
+    .categories a :global(svg) {
       display: none;
     }
-    .list a {
-      gap: 0.8rem;
-      font-size: clamp(1.13rem, 4.4vw, 1.5rem);
+    .categories .meta {
+      font-size: 0.63rem;
+      letter-spacing: 0;
+    }
+    .name {
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .special {
+      margin-top: 0.65rem;
+    }
+    .covers {
+      aspect-ratio: 1.42;
+    }
+    .links {
+      font-size: clamp(0.8rem, 3.8vw, 1rem);
+      column-gap: 1rem;
+    }
+    .links a {
+      gap: 0.4rem;
+      min-height: 2.75rem;
+    }
+    article p {
+      min-height: 0;
     }
   }
 </style>
 <script>
-  const covers = document.querySelectorAll<HTMLElement>('.covers>div');
-  document.querySelectorAll<HTMLElement>('.capture [data-index]').forEach((link, i) => {
-    const display = () =>
-      covers.forEach((cover, j) => {
-        cover.hidden = i !== j;
+  import { previewButtons, previewTray } from './preview';
+  const capture = document.querySelector('.capture');
+  const tray = capture?.querySelector<HTMLElement>('.covers');
+  if (capture && tray) {
+    const links = [...capture.querySelectorAll<HTMLAnchorElement>('[data-service]')];
+    const copy = capture.querySelectorAll('article');
+    const develop = previewTray(tray);
+    previewButtons(links, (index) => {
+      links.forEach((link, i) => {
+        link.setAttribute('aria-pressed', String(index === i));
+        copy[i].hidden = i !== index;
       });
-    link.onpointerenter = link.onfocus = display;
-  });
+      void develop(index);
+    });
+  }
 </script>

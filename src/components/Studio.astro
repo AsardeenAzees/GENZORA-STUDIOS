@@ -10,6 +10,7 @@ interface Props {
 const { full } = Astro.props;
 const p = b.photographer;
 const portrait = photos.find((f) => f.id === p.portrait && f.ownership === 'studio');
+const memory = photos.find((f) => f.id === 'wedding-hands');
 const credits = [
   ['Interests', p.interests],
   ['Experience', p.experience],
@@ -22,37 +23,77 @@ const credits = [
   ['Travel', b.travel],
 ];
 const values = [
-  ['Z', 'Zeal', 'The split second when a quiet room erupts in celebration.'],
-  ['O', 'Originality', 'A new angle on a familiar face or place.'],
-  ['R', 'Rhythm', 'The pause between two steps on the dance floor.'],
-  ['A', 'Art', 'The way colour and light turn a moment into a print.'],
-];
+  ['z', 'Zeal', 'The split second when a quiet room erupts in celebration.', 'party-lanterns'],
+  ['o', 'Originality', 'A new angle on a familiar face or place.', 'reaching-out'],
+  ['r', 'Rhythm', 'The pause between two steps on the dance floor.', 'dance-floor'],
+  ['a', 'Art', 'The way colour and light turn a moment into a print.', 'rocky-shore'],
+].map(([letter, name, desc, id]) => ({
+  letter,
+  name,
+  desc,
+  photo: photos.find((f) => f.id === id),
+}));
 ---
 
 <section class="studio wrap block">
-  <div class="identity">
-    <div class="word">
-      <Logo />
-    </div>
-    <div class="story">
+  <div class="identity" data-motion-zone data-parallax>
+    <div class="pronunciation">
       <h2 class="eyebrow">Behind the name</h2>
-      <p class="lead">
-        Say it <strong>{b.pronunciation}</strong>. GEN stands for the connection between generations.
-        The four letters that follow describe what we look for in a frame.
+      <p>
+        Say it <strong>{b.pronunciation}</strong>. GEN stands for the connection between
+        generations.
       </p>
-      <div class="values">
-        {values.map(([letter, name, desc]) => (
-          <details name="values">
-            <summary>
-              <b>{letter}</b> {name} <Icon name="plus" size={18} />
-            </summary>
-            <p>{desc}</p>
-          </details>
+    </div>
+    <div class="word">
+      <Logo exhibition />
+      <div class="keys" role="radiogroup" aria-label="Choose a letter">
+        {values.map(({ letter, name }, i) => (
+          <label>
+            <input
+              type="radio"
+              id={'value-' + letter}
+              name="meaning"
+              checked={i === 0}
+              aria-label={letter.toUpperCase() + ' — ' + name}
+              aria-controls={'meaning-' + letter}
+            />
+            <span class="meta">{name}</span>
+          </label>
         ))}
       </div>
+      <span class="hint meta" aria-hidden="true">
+        Choose a letter <Icon name="right" size={17} />
+      </span>
+    </div>
+    <div class="values" aria-live="polite" aria-atomic="true">
+      {values.map(({ letter, name, desc, photo }) => (
+        <div class="value" id={'meaning-' + letter}>
+          {photo && (
+            <figure>
+              <div class="print">
+                <Photo
+                  photo={photo}
+                  sizes="(max-width: 680px) 90vw, (max-width: 1800px) 44vw, 800px"
+                />
+              </div>
+              {photo.ownership !== 'studio' && (
+                <figcaption>
+                  <a href="/credits/">Sample by {photo.author}</a>
+                </figcaption>
+              )}
+            </figure>
+          )}
+          <div class="meaning">
+            <h3>
+              <em>{name}.</em>
+            </h3>
+            <p class="lead">{desc}</p>
+          </div>
+        </div>
+      ))}
     </div>
   </div>
-  <div class="lens">
+  <div class="lens" data-motion-zone data-parallax>
     <div>
       <p class="eyebrow">Behind the lens</p>
       <h2 class="heading">
@@ -64,10 +105,25 @@ const values = [
           </>
         )}
       </h2>
-      {portrait && (
+      {portrait ? (
         <div class="portrait">
           <Photo photo={portrait} />
         </div>
+      ) : (
+        memory && (
+          <figure class="memory">
+            <div class="print">
+              <Photo
+                photo={memory}
+                sizes="(max-width: 680px) 90vw, (max-width: 1800px) 44vw, 800px"
+              />
+            </div>
+            <figcaption>
+              {memory.caption}
+              {memory.ownership !== 'studio' && <a href="/credits/">Sample by {memory.author}</a>}
+            </figcaption>
+          </figure>
+        )
       )}
     </div>
     <div>
@@ -106,72 +162,179 @@ const values = [
   .studio {
     border-top: 1px solid var(--line);
   }
-  .identity,
+  .identity {
+    --tone: var(--accent);
+    --keyline: 3rem;
+    --gap: clamp(2rem, 4vw, 5rem);
+  }
+  .identity:has(#value-o:checked) {
+    --tone: #ac9fff;
+  }
+  .identity:has(#value-r:checked) {
+    --tone: var(--coral);
+  }
+  .identity:has(#value-a:checked) {
+    --tone: var(--cyan);
+  }
+  .pronunciation {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.9rem 3rem;
+    color: var(--muted);
+  }
+  .pronunciation h2,
+  .pronunciation strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .word {
+    position: relative;
+    isolation: isolate;
+    margin-block: var(--gap);
+    padding-bottom: var(--keyline);
+  }
+  .word::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -30% 0 0 28%;
+    background: radial-gradient(ellipse, var(--tone), transparent 70%);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .keys,
+  .hint {
+    position: absolute;
+    display: none;
+  }
+  /* Hit areas follow the original 692-unit wordmark paths. Radios also work without scripts. */
+  .keys {
+    inset: 0 0 0 40.9%;
+    grid-template-columns: 106fr 105fr 94fr 104fr;
+  }
+  .keys label {
+    position: relative;
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    color: var(--muted);
+  }
+  .keys input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .keys span {
+    height: var(--keyline);
+    display: grid;
+    place-items: end center;
+    font-size: clamp(0.68rem, 0.85vw, 0.9rem);
+  }
+  .keys span::before {
+    content: '';
+    width: 1.4rem;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.55;
+    transition: transform 0.48s var(--ease);
+  }
+  .keys input:checked + span {
+    color: var(--tone);
+  }
+  .keys :is(input:checked, input:hover, input:focus-visible) + span::before {
+    opacity: 1;
+    transform: scaleX(2);
+  }
+  .hint {
+    bottom: 0;
+    left: 0;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  @supports selector(:has(*)) {
+    .keys {
+      display: grid;
+    }
+    .hint {
+      display: flex;
+    }
+    .identity:not(:has(#value-z:checked)) #meaning-z,
+    .identity:not(:has(#value-o:checked)) #meaning-o,
+    .identity:not(:has(#value-r:checked)) #meaning-r,
+    .identity:not(:has(#value-a:checked)) #meaning-a {
+      display: none;
+    }
+  }
+  .value,
   .lens {
     display: grid;
-    grid-template-columns: 45% 1fr;
-    gap: 10%;
+    grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+    gap: 7%;
     align-items: center;
+  }
+  .value {
+    padding-top: var(--gap);
+    border-top: 1px solid var(--line);
+  }
+  .meaning:only-child {
+    grid-column: 1 / -1;
+  }
+  .meaning h3 {
+    color: var(--tone);
+    font-size: clamp(3.6rem, 7vw, 7.8rem);
+    overflow-wrap: anywhere;
+  }
+  .meaning .lead {
+    max-width: 23em;
+    margin-top: 0.85rem;
+  }
+  .print {
+    overflow: hidden;
+    aspect-ratio: 1.6;
+  }
+  /* Keep both dancers' faces and joined hands inside the landscape crop. */
+  #meaning-r .print :global(img) {
+    object-position: 50% 30% !important;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem;
+    font: 0.76rem/1.45 var(--mono);
+    color: var(--muted);
+    margin-top: 0.8rem;
+  }
+  figcaption a {
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+  figcaption a:hover {
+    color: var(--accent);
   }
   .lens {
     margin-top: var(--space);
     padding-top: var(--space);
     border-top: 1px solid var(--line);
-    align-items: start;
   }
-  .word {
-    max-width: 38rem;
-  }
-  .lead {
+  .lens .lead + .lead {
     margin-top: 1.5rem;
   }
-  .lead strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .values {
-    margin-top: 1.8rem;
-  }
-  details {
-    border-top: 1px solid var(--line);
-  }
-  summary {
-    display: flex;
-    gap: 2rem;
-    align-items: center;
-    padding: 0.85rem 0;
-    font-size: 1.2rem;
-    cursor: pointer;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  b {
-    width: 1rem;
-    color: var(--accent);
-  }
-  details:nth-child(2) b {
-    color: #a597ff;
-  }
-  details:nth-child(3) b {
-    color: var(--coral);
-  }
-  details:nth-child(4) b {
-    color: var(--cyan);
-  }
-  details p {
-    padding: 0 0 1.25rem 3rem;
-    color: var(--muted);
-  }
-  summary :global(svg) {
-    margin-left: auto;
-  }
-  details[open] :global(svg) {
-    rotate: 45deg;
-  }
+  .memory,
   .portrait {
     margin-top: 2rem;
+  }
+  .portrait {
     max-width: 23rem;
+  }
+  .memory .print {
+    aspect-ratio: 2.55;
   }
   .inline-link {
     margin-top: 2rem;
@@ -183,17 +346,77 @@ const values = [
   dd {
     color: var(--muted);
   }
+  :global([data-motion='expressive']) .word::before {
+    transform: translate(calc(var(--mx, 0) * 6%), calc(var(--my, 0) * 10%));
+  }
+  :global([data-motion='expressive']) .identity[data-entered] .value .print {
+    animation: negative-open 0.75s var(--ease) backwards;
+  }
+  :global([data-motion='expressive']) .identity[data-entered] .meaning h3 {
+    animation: positive-rise 0.75s var(--ease) backwards;
+  }
+  :global([data-motion='expressive']) .print :global(picture) {
+    transform: scale(1.09) translateY(calc((var(--progress, 0.5) - 0.5) * 7%));
+  }
+  :global([data-motion='expressive']) .lens[data-entered] .memory {
+    animation: negative-open 1.15s var(--ease) backwards;
+  }
+  @keyframes negative-open {
+    from {
+      clip-path: inset(0 23% 0 23%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes positive-rise {
+    from {
+      transform: perspective(35rem) translateY(0.2em) rotateX(-22deg);
+      clip-path: inset(0 0 78%);
+    }
+    to {
+      transform: none;
+      clip-path: inset(-10%);
+    }
+  }
   @media (max-width: 780px) {
-    .identity,
+    .identity {
+      --keyline: 2rem;
+    }
+    .keys span {
+      font-size: 0;
+    }
+    .keys span::before {
+      width: 0.8rem;
+    }
+    .hint {
+      gap: 0.4rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      bottom: 0.35rem;
+    }
+  }
+  @media (max-width: 680px) {
+    .value,
     .lens {
-      grid-template-columns: 1fr;
-      gap: 2rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.8rem;
     }
-    .word {
-      max-width: 24rem;
+    .meaning .lead {
+      min-height: 3.1em;
+      margin-top: 0.55rem;
     }
-    .lens .lead:first-child {
-      margin: 0;
+    .value {
+      padding: 0;
+      border: none;
+    }
+    .pronunciation p {
+      font-size: 0.94rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .hint :global(svg) {
+      display: none;
     }
   }
 </style>

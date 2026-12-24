@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
+import MotionControl from '../components/MotionControl.astro';
 import sansUrl from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import serifUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import Logo from '../components/brand/Logo.astro';
@@ -100,9 +102,17 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
     {!error && <script is:inline type="application/ld+json" set:html={json} />}
     <script is:inline>
       document.documentElement.classList.add('js');
+      const root = document.documentElement;
+      let quiet = false;
+      try { quiet = localStorage.getItem('genzora-motion') === 'reduced'; } catch {}
+      root.dataset.motion = quiet || matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'reduced' : 'expressive';
+      if (navigator.hardwareConcurrency <= 2 || navigator.connection?.saveData)
+        root.dataset.lite = '';
       try {
         if (
           location.pathname === '/' &&
+          root.dataset.motion === 'expressive' &&
           !sessionStorage.getItem('genzora-intro') &&
           navigator.hardwareConcurrency > 2 &&
           !navigator.connection?.saveData
@@ -144,15 +154,18 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
             </a>
           ))}
         </nav>
-        <a href="/contact/" class="btn book">
-          Book a Shoot <Icon name="arrow-up-right" size={17} />
-        </a>
+        <div class="utilities">
+          <MotionControl />
+          <a href="/contact/" class="btn book">
+            Book a Shoot <Icon name="arrow-up-right" size={17} />
+          </a>
+        </div>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer>
+    <footer data-motion-zone>
       <div class="wrap">
         <div class="footer-top">
           <a href="/" class="brand">
@@ -187,6 +200,7 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
         )}
         <div class="fine">
           <span>© {new Date().getFullYear()} Genzora Studios</span>
+          <MotionControl full />
           <a href="/privacy/">Privacy</a>
           <a href="/credits/">Credits</a>
         </div>
@@ -233,6 +247,11 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
   .bar {
     min-height: clamp(6rem, 8vw, 8rem);
   }
+  .utilities {
+    display: flex;
+    gap: clamp(0.4rem, 1.3vw, 1.6rem);
+    align-items: center;
+  }
   .brand {
     width: clamp(9.5rem, 12.6vw, 13rem);
     flex: none;
@@ -253,16 +272,30 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
   .disclaimer a:hover {
     color: var(--accent);
   }
-  nav a[aria-current]:after {
+  nav a:after, .contacts a:after {
     content: '';
     position: absolute;
     background: var(--accent);
-    width: 5px;
-    height: 5px;
+    width: 100%;
+    height: 2px;
     left: 50%;
     bottom: 0;
+    transform: translateX(-50%) scaleX(0);
+    border-radius: 2px;
+    transition: transform .4s var(--ease);
+  }
+  nav a[aria-current]:after {
+    transform: translateX(-50%) scaleX(.28);
+  }
+  :is(nav,.contacts) a:is(:hover,:focus-visible):after {
     transform: translateX(-50%);
-    border-radius: 100%;
+  }
+  .contacts a {
+    position: relative;
+    transition: color .24s;
+  }
+  .contacts a:after {
+    bottom: -3px;
   }
   .book {
     min-height: 2.9rem;
@@ -306,7 +339,10 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
   .fine span {
     margin-right: auto;
   }
-  @media (max-width: 900px) {
+  footer .brand {
+    width: clamp(11rem, 25vw, 27rem);
+  }
+  @media (max-width: 960px) {
     .bar {
       flex-wrap: wrap;
       gap: 0.8rem;
@@ -347,6 +383,7 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
       background: var(--bg);
     }
     .js .open nav {
+      animation: open-menu .32s var(--ease);
       display: flex;
       position: absolute;
       top: 100%;
@@ -366,9 +403,9 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
       border-top: 1px solid var(--line);
     }
     .open nav a[aria-current]:after {
-      top: 50%;
-      left: auto;
-      right: 0.5rem;
+      width: 1.5rem;
+      left: .75rem;
+      transform: translateX(-50%);
     }
     .footer-top {
       flex-wrap: wrap;
@@ -377,6 +414,10 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
       order: 3;
       width: 100%;
     }
+  }
+  @keyframes open-menu {
+    from { clip-path: inset(0 0 95%); transform: translateY(-.5rem); }
+    to { clip-path: inset(0); transform: none; }
   }
   @media (max-width: 450px) {
     .bar {
@@ -395,19 +436,22 @@ const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph 
       width: 100%;
     }
   }
-  @media (max-width: 370px) {
-    .brand {
-      width: 6.45rem;
+  @media (max-width: 405px) {
+    .site-head .brand {
+      width: clamp(5.25rem, calc(100vw - 14.8rem), 7.6rem);
     }
     .book :global(svg) {
       display: none;
     }
     .bar {
-      gap: 0.45rem;
+      gap: .24rem;
     }
+    .book { padding-inline: .55rem; }
+    .utilities { gap: .25rem; }
   }
 </style>
 <script>
+  import '../lib/motion';
   const head = document.querySelector('.site-head')!;
   const menu = head.querySelector<HTMLButtonElement>('.menu')!;
   const toggle = (state: boolean) => {

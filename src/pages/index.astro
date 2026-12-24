@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import { photos } from '../lib/photos';
 import Gallery from '../components/Gallery.astro';
+import FocalPlane from '../components/FocalPlane.astro';
 import Finder from '../components/Finder.astro';
 import Capture from '../components/Capture.astro';
 import Collections from '../components/Collections.astro';
@@ -28,6 +29,7 @@ import { business } from '../config/business';
   </section>
   {business.features.frameFinder && <Finder />}
   <Capture />
+  <FocalPlane />
   <Collections limit={3} />
   <Studio />
   <Process />

@@ -1,0 +1,403 @@
+---
+import { photos } from '../lib/photos';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+
+// Sequence the colours of the prints like a strip of negatives. Respect publication flags.
+const sequence = [
+  ['coastal-wind', '#99b6ca'],
+  ['vesak-colombo', '#ff7356'],
+  ['golden-afternoon', '#f0b972'],
+  ['sunset-surfer', '#ff8959'],
+  ['holi-kolkata', '#e36571'],
+  ['graduation-portrait', '#9b80f0'],
+  ['dance-floor', '#6497ff'],
+];
+const roll = sequence.flatMap(([id, color]) =>
+  photos.filter((photo) => photo.id === id).map((photo) => ({ photo, color })),
+);
+const focus = Math.floor(roll.length / 2);
+const number = (n: number) => String(n + 1).padStart(2, '0');
+---
+
+{roll.length >= 3 && (
+  <section
+    class="optical"
+    id="focal-plane"
+    data-motion-zone
+    data-parallax
+    aria-labelledby="plane-name"
+    style={{ '--tint': roll[focus].color }}
+  >
+    <div class="wrap plaque">
+      <div>
+        <p class="eyebrow">Interactive darkroom</p>
+        <h2 class="heading" id="plane-name">
+          The focal <em>plane.</em>
+        </h2>
+      </div>
+      <p class="hint">Drag the prints or use the dial to bring a photograph into focus.</p>
+    </div>
+    <div class="chamber" data-prepare aria-hidden="true">
+      <div class="gauge">
+        <div class="ticks"></div>
+      </div>
+      <div class="rig">
+        {roll.map(({ photo, color }, i) => (
+          <div class:list={['negative', { current: i === focus }]} style={{ '--tone': color }}>
+            <Photo
+              photo={photo}
+              sizes="(max-width: 700px) 54vw, (max-width: 1440px) 26vw, 390px"
+              decorative
+            />
+            <span>{number(i)}</span>
+          </div>
+        ))}
+      </div>
+      <div class="indices"></div>
+    </div>
+    <div class="wrap console">
+      <div class="dial">
+        <button type="button" class="circle back" aria-label="Previous print">
+          <Icon name="left" />
+        </button>
+        <label>
+          <span class="sr-only">Focus position</span>
+          <input
+            type="range"
+            min="0"
+            max={roll.length - 1}
+            value={focus}
+            step="1"
+            aria-valuetext={roll[focus].photo.caption}
+          />
+        </label>
+        <button type="button" class="circle forward" aria-label="Next print">
+          <Icon name="right" />
+        </button>
+      </div>
+      <div class="readout" aria-live="polite" aria-atomic="true">
+        {roll.map(({ photo }, i) => (
+          <div hidden={i !== focus}>
+            <span class="meta">
+              {number(i)} / {number(roll.length - 1)}
+            </span>
+            <span class="sr-only">{photo.alt}</span>
+            <h3>{photo.caption}</h3>
+            <a class="inline-link" href={'/portfolio/' + photo.collection + '/'}>
+              View collection <Icon name="arrow-up-right" size={16} />
+            </a>
+          </div>
+        ))}
+      </div>
+      {roll.some(({ photo }) => photo.ownership !== 'studio') && (
+        <a class="source" href="/credits/">
+          Sample photography credits
+        </a>
+      )}
+    </div>
+  </section>
+)}
+<style>
+  .optical {
+    --size: min(26vw, 44vh, 25rem);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: #0a0a0d;
+    padding: clamp(3.5rem, 6vw, 7rem) 0 3rem;
+    border-block: 1px solid var(--line);
+  }
+  .plaque {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .hint {
+    color: var(--muted);
+    max-width: 18rem;
+    text-wrap: pretty;
+  }
+  .optical:not([data-ready]) :is(.hint, .dial, .negative:not(.current)) {
+    display: none;
+  }
+  .chamber {
+    position: relative;
+    height: calc(1.25 * var(--size) + clamp(6rem, 10vw, 11rem));
+    display: grid;
+    place-items: center;
+    perspective: calc(var(--size) * 3.8);
+    user-select: none;
+  }
+  [data-ready] .chamber {
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+  }
+  .chamber::before {
+    content: '';
+    position: absolute;
+    inset: -20% 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse closest-side, var(--tint), transparent);
+    opacity: 0.23;
+    transform: translate3d(calc(5% * var(--mx)), calc(3% * var(--my)), 0);
+  }
+  .gauge {
+    position: absolute;
+    width: calc(var(--size) * 1.58);
+    aspect-ratio: 1;
+    border: 1px solid #ffffff24;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 0.65rem #ffffff05,
+      inset 0 0 0 0.65rem #ffffff05;
+    transform: rotate(calc(var(--turn, 0deg) + (var(--progress) - 0.5) * 64deg));
+    transition: transform 0.8s var(--ease);
+  }
+  .ticks {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: repeating-conic-gradient(#ffffff80 0 0.3deg, transparent 0.3deg 3deg);
+    mask-image: radial-gradient(closest-side, transparent 93%, #000 94%);
+  }
+  .ticks::after {
+    content: '';
+    position: absolute;
+    inset: 0 49.6% 50%;
+    background: var(--accent);
+  }
+  .rig {
+    position: absolute;
+    width: var(--size);
+    aspect-ratio: 4/5;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--my) * -5deg + (var(--progress) - 0.5) * 12deg))
+      rotateY(calc(var(--mx) * 7deg)) rotateZ(calc(var(--velocity) * -2deg));
+  }
+  .negative {
+    position: absolute;
+    inset: 0;
+    background: #151415;
+    pointer-events: none;
+    border: 1px solid #ffffff70;
+    box-shadow: 0 24px 36px -12px #0009;
+    transform: translate3d(var(--x, 0%), var(--y, 0%), var(--z, 0px)) rotateY(var(--angle, 0deg))
+      rotateZ(var(--twist, 0deg));
+    transition:
+      transform 0.84s cubic-bezier(0.2, 0.78, 0.2, 1),
+      opacity 0.55s,
+      border-color 0.4s;
+  }
+  .negative::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, transparent 20%, #fff2 42%, transparent 68%);
+    background-size: 190% 100%;
+    background-position: calc(50% + var(--mx) * 40%) center;
+    opacity: 0.45;
+  }
+  .negative.current {
+    border-color: #fff8;
+  }
+  .negative:not(.current) {
+    opacity: 0.61;
+  }
+  .negative span {
+    position: absolute;
+    bottom: 0.6rem;
+    right: 0.65rem;
+    padding: 0.1rem 0.35rem;
+    font: 0.72rem var(--mono);
+    background: #090909b3;
+    color: white;
+  }
+  .indices {
+    position: absolute;
+    width: calc(var(--size) + 1.65rem);
+    aspect-ratio: 4/5;
+    pointer-events: none;
+    --line: linear-gradient(var(--accent) 0 0);
+    background:
+      var(--line) top left,
+      var(--line) top right,
+      var(--line) bottom left,
+      var(--line) bottom right,
+      var(--line) top left,
+      var(--line) top right,
+      var(--line) bottom left,
+      var(--line) bottom right;
+    background-size:
+      1.15rem 1px,
+      1.15rem 1px,
+      1.15rem 1px,
+      1.15rem 1px,
+      1px 1.15rem,
+      1px 1.15rem,
+      1px 1.15rem,
+      1px 1.15rem;
+    background-repeat: no-repeat;
+  }
+  .console {
+    text-align: center;
+    position: relative;
+  }
+  .dial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.85rem, 2.2vw, 2.5rem);
+    margin: 0 auto 1.6rem;
+    max-width: 36rem;
+  }
+  label {
+    flex: 1;
+    display: grid;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    appearance: none;
+    cursor: ew-resize;
+    height: 44px;
+    background:
+      repeating-linear-gradient(90deg, #eee9 0 1px, transparent 1px 16.6667%) center/100% 26px,
+      repeating-linear-gradient(90deg, #fffa 0 1px, transparent 1px 1.66667%) center/100% 10px;
+    background-repeat: no-repeat;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 5px;
+    height: 38px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  input::-moz-range-thumb {
+    width: 5px;
+    height: 38px;
+    border: 0;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .readout {
+    min-height: 5rem;
+  }
+  .meta {
+    color: var(--accent);
+  }
+  h3 {
+    font-size: clamp(1.75rem, 3vw, 3.8rem);
+    margin-block: 0.35rem 0.7rem;
+  }
+  .source {
+    display: block;
+    width: fit-content;
+    margin: 2rem auto 0;
+    text-underline-offset: 3px;
+    color: var(--muted);
+    font: 0.76rem var(--mono);
+    text-decoration: underline;
+  }
+  [data-drag] .chamber {
+    cursor: grabbing;
+  }
+  [data-drag] :is(.negative, .gauge),
+  .negative[data-wrap] {
+    transition: none;
+  }
+  :global([data-motion='expressive']) .optical[data-entered] .current {
+    animation: lightbox 0.85s var(--ease);
+  }
+  @keyframes lightbox {
+    from {
+      border-color: var(--tone);
+    }
+  }
+  @media (max-width: 760px) {
+    .optical {
+      --size: min(54vw, 22rem);
+    }
+    .plaque {
+      display: block;
+    }
+    .hint {
+      font-size: 0.94rem;
+      margin-top: 1rem;
+    }
+    .chamber {
+      height: calc(1.25 * var(--size) + 7rem);
+    }
+  }
+  @media (forced-colors: active) {
+    input {
+      appearance: auto;
+    }
+  }
+</style>
+<script>
+  import { focalPosition } from '../lib/focal';
+  const deck = document.querySelector<HTMLElement>('.optical');
+  if (deck) {
+    const chamber = deck.querySelector<HTMLElement>('.chamber')!;
+    const prints = Array.from(deck.querySelectorAll<HTMLElement>('.negative'));
+    const captions = deck.querySelectorAll<HTMLElement>('.readout > div');
+    const dial = deck.querySelector<HTMLInputElement>('input')!;
+    let index = dial.valueAsNumber;
+    const max = prints.length - 1;
+    const clamp = (i: number) => Math.max(0, Math.min(max, i));
+    const offsets = new Map<HTMLElement, number>();
+    function focusAt(position: number) {
+      index = Math.round(position);
+      dial.valueAsNumber = index;
+      dial.setAttribute('aria-valuetext', captions[index].querySelector('h3')!.textContent!);
+      deck!.style.setProperty('--turn', position * 30 + 'deg');
+      deck!.style.setProperty('--tint', prints[index].style.getPropertyValue('--tone'));
+      prints.forEach((print, i) => {
+        // Recycle only the outside print as the focus passes either end of the roll.
+        const distance = i - position;
+        const offset = distance - prints.length * Math.round(distance / prints.length);
+        const previous = offsets.get(print) ?? offset;
+        print.toggleAttribute('data-wrap', Math.abs(offset - previous) > prints.length / 2);
+        offsets.set(print, offset);
+        const { x, y, z, angle, twist } = focalPosition(offset);
+        print.style.setProperty('--x', x + '%');
+        print.style.setProperty('--y', y + '%');
+        print.style.setProperty('--z', 'calc(var(--size) * ' + z + ')');
+        print.style.setProperty('--angle', angle + 'deg');
+        print.style.setProperty('--twist', twist + 'deg');
+        print.classList.toggle('current', i === index);
+        captions[i].hidden = i !== index;
+      });
+    }
+    function step(by: number) {
+      focusAt((index + by + prints.length) % prints.length);
+    }
+    deck.querySelector('button.back')!.addEventListener('click', () => step(-1));
+    deck.querySelector('button.forward')!.addEventListener('click', () => step(1));
+    dial.oninput = () => focusAt(dial.valueAsNumber);
+    let drag: { id: number; start: number; from: number; width: number } | undefined;
+    chamber.onpointerdown = (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      drag = { id: e.pointerId, start: e.clientX, from: index, width: prints[0].offsetWidth };
+      chamber.setPointerCapture(e.pointerId);
+    };
+    chamber.onpointermove = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = drag.start - e.clientX;
+      if (Math.abs(dx) < 5 && !deck.hasAttribute('data-drag')) return;
+      deck.setAttribute('data-drag', '');
+      const value = clamp(drag.from + dx / (drag.width * 0.78));
+      focusAt(document.documentElement.dataset.motion === 'reduced' ? Math.round(value) : value);
+    };
+    chamber.onlostpointercapture = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      deck.removeAttribute('data-drag');
+      focusAt(index);
+      drag = undefined;
+    };
+    focusAt(index);
+    deck.setAttribute('data-ready', '');
+  }
+</script>

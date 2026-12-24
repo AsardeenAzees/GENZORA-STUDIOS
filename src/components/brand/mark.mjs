@@ -14,7 +14,7 @@ const studios = [
   'M9 1A9 9 0 1 0 9.1 1Z',
   'M16 1H6C-1 1-1 10 6 10H11C18 10 18 19 11 19H0',
 ];
-export function wordmark({ mono = '', base = '#F5F3EE', lockup = true } = {}) {
+export function wordmark({ mono = '', base = '#F5F3EE', lockup = true, optical = false } = {}) {
   const iris = Array.from(
     { length: 6 },
     (_, i) =>
@@ -42,7 +42,11 @@ export function wordmark({ mono = '', base = '#F5F3EE', lockup = true } = {}) {
     iris +
     '<circle cx="438" cy="50" r="21" fill="none" stroke="' +
     (mono || '#8C79FF') +
-    '" stroke-width="4"/></g>' +
+    '" stroke-width="4"/>' +
+    (optical
+      ? '<path class="glint" d="M404 19 A46 46 0 0 1 452 6.2" stroke="#fff" stroke-width="3" fill="none" opacity="0"/>'
+      : '') +
+    '</g>' +
     '<path class="rhythm" fill-rule="evenodd" fill="' +
     (mono || '#FF725E') +
     '" d="' +

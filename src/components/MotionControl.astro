@@ -1,0 +1,56 @@
+---
+interface Props {
+  full?: boolean;
+}
+const { full } = Astro.props;
+---
+
+<button
+  type="button"
+  data-toggle-motion
+  class:list={['motion-switch', { full }]}
+  aria-label="Reduce motion"
+  title="Reduce motion"
+>
+  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="12" cy="12" r="10.6" stroke="currentColor" opacity=".6" fill="none" />
+    <path class="pause" d="M9 8h2v8H9zm4 0h2v8h-2z" />
+    <path class="play" d="M10 7.5 17 12l-7 4.5Z" />
+  </svg>
+  <span>Motion</span>
+</button>
+<style>
+  button {
+    display: none;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 550;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 40px;
+  }
+  :global(.js) button {
+    display: inline-flex;
+  }
+  svg {
+    transition: color 0.25s;
+  }
+  button:hover svg,
+  button:focus-visible svg {
+    color: var(--accent);
+  }
+  .play,
+  :global([data-motion='reduced']) .pause {
+    display: none;
+  }
+  :global([data-motion='reduced']) .play {
+    display: block;
+  }
+  @media (max-width: 1140px) {
+    button:not(.full) span {
+      display: none;
+    }
+  }
+</style>

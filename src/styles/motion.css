@@ -1,0 +1,171 @@
+/* GENZORA — LIVING MOTION. A resting pose is the fallback for every plane. */
+[data-parallax] {
+  --mx: 0;
+  --my: 0;
+  --velocity: 0;
+  --progress: 0.5;
+}
+:root[data-motion='reduced'] {
+  scroll-behavior: auto;
+}
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+:is(html[data-paused], [data-motion-zone]:not([data-in-view])),
+:is(html[data-paused], [data-motion-zone]:not([data-in-view])) *,
+:is(html[data-paused], [data-motion-zone]:not([data-in-view]))::before,
+:is(html[data-paused], [data-motion-zone]:not([data-in-view]))::after,
+:is(html[data-paused], [data-motion-zone]:not([data-in-view])) *::before,
+:is(html[data-paused], [data-motion-zone]:not([data-in-view])) *::after {
+  animation-play-state: paused !important;
+}
+.type-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+  transform-origin: 25% 90%;
+}
+:root[data-lite] .optical .rig {
+  transform: none;
+}
+:root[data-lite] :is(.finder, .closing) [aria-hidden] {
+  animation-iteration-count: 1;
+}
+/* The layout stays put. Only the small rule travels along the eyebrow. */
+@supports (animation-timeline: view()) {
+  html[data-motion='expressive']:not([data-lite]) .eyebrow::before {
+    transform-origin: left;
+    animation: measure-light linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+  @keyframes measure-light {
+    from {
+      transform: scaleX(0.2);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+[data-motion='expressive'] [data-kinetic][data-entered] .type-word {
+  animation: pull-print 0.85s calc(var(--beat) * 65ms) var(--ease) backwards;
+}
+[data-motion='expressive'] [data-kinetic][data-entered] em .type-word {
+  animation-name: ink;
+  animation-duration: 1.05s;
+}
+[data-motion='expressive'] [data-kinetic='title'][data-entered] > .type-word {
+  animation-name: title-focus;
+}
+[data-motion='expressive'] [data-kinetic='finale'][data-entered] .type-word {
+  animation-duration: 1.15s;
+  animation-delay: calc(var(--beat) * 88ms);
+}
+@keyframes pull-print {
+  from {
+    transform: perspective(12em) rotateX(-42deg) translateY(0.44em);
+    clip-path: inset(0 -20% 85%);
+  }
+  to {
+    transform: perspective(12em) rotateX(0deg) translateY(0);
+    clip-path: inset(-25% -20% -35%);
+  }
+}
+@keyframes ink {
+  from {
+    transform: translate(0.32em, 0.18em) skewX(9deg);
+    clip-path: inset(-25% 100% -35% -20%);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-25% -20% -35% -20%);
+  }
+}
+@keyframes title-focus {
+  from {
+    opacity: 0.38;
+    transform: translateY(0.22em) scale(0.95);
+  }
+}
+:is(.btn, .circle, .inline-link):active svg {
+  scale: 0.88;
+}
+:is(.btn, .circle, .inline-link) svg {
+  transition:
+    transform 0.38s var(--ease),
+    scale 0.2s;
+}
+:is(input, textarea, select) {
+  transition:
+    background-color 0.25s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+:is(input, textarea, select):focus-visible {
+  border-color: var(--accent);
+}
+@keyframes confirm-state {
+  from {
+    transform: translateY(0.32rem);
+    opacity: 0.5;
+  }
+}
+[data-motion='expressive'] :is(#form-status, .total):not(:empty) {
+  animation: confirm-state 0.32s var(--ease);
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(root) {
+  animation-duration: 0.28s;
+}
+::view-transition-old(root) {
+  animation: outgoing 0.23s ease-out both;
+}
+::view-transition-new(root) {
+  animation: shutter 0.32s var(--ease) both;
+}
+@keyframes outgoing {
+  to {
+    opacity: 0.35;
+    transform: scale(0.985);
+  }
+}
+@keyframes shutter {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+html:not([data-motion='expressive'])::view-transition-group(*),
+html:not([data-motion='expressive'])::view-transition-old(*),
+html:not([data-motion='expressive'])::view-transition-new(*) {
+  animation: none;
+}
+html:not([data-motion='expressive'])::view-transition-old(*) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-toggle-motion] {
+    display: none !important;
+  }
+}
