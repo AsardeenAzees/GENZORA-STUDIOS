@@ -8,8 +8,12 @@ test('headings keep one readable name, prints scrub and the focal plane supports
   page,
 }) => {
   await page.goto('/');
+  // Wait for the initial observer callback before scrolling past the hero in WebKit.
+  await expect(page.locator('.hero')).toHaveAttribute('data-in-view', '');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const heading = page.getByRole('heading', { name: 'Selected Frames.' });
-  await center(heading);
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toBeInViewport();
   await expect(heading).toHaveAttribute('data-entered', '');
   await expect(heading.locator('.type-word').first()).toHaveCSS('animation-name', /pull-print/);
   const first = page.locator('.selected .frame').first();
